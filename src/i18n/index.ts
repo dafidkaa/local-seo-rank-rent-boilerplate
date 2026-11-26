@@ -14,74 +14,58 @@
  *      to siteConfig.locales in site.config.ts
  *
  * HOW TO ADD A NEW STRING:
- *   1. Add the key+value to en.ts
+ *   1. Add the key and value to en.ts
  *   2. Add the same key to every other locale file
- *   3. Use ui("your.key", locale) in any .astro component
+ *   3. Read it in a component with the ui() helper below
  */
 
-import type { Locale } from "@/site.config";
 import en from "./en";
 import hr from "./hr";
 
 export type TranslationKeys = typeof en;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const locales: Record<string, any> = { en, hr };
+const locales: Record<string, unknown> = { en, hr };
 
-/** Replace {placeholders} in a string with values from vars. */
-export const interpolate = (value: string, vars?: Record<string, string | number>): string =>
+type Vars = Record<string, string | number>;
+
+export const interpolate = (value: string, vars?: Vars): string =>
   vars ? value.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match)) : value;
 
-/** Deep-interpolate strings inside arbitrary structures (arrays/objects). */
-function interpolateDeep<T>(value: T, vars?: Record<string, string | number>): T {
+function interpolateDeep<T>(value: T, vars?: Vars): T {
   if (typeof value === "string") return interpolate(value, vars) as T;
   if (Array.isArray(value)) return value.map((item) => interpolateDeep(item, vars)) as T;
   if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, interpolateDeep(v, vars)])
-    ) as T;
+    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, interpolateDeep(v, vars)])) as T;
   }
   return value;
 }
 
 function resolve(key: string, locale: string): unknown {
-  const parts = key.split(".");
-  const dict = (locales[locale] ?? locales.en) as Record<string, unknown>;
-  const fallback = locales.en as Record<string, unknown>;
-
-  let val: unknown = dict;
-  let fb: unknown = fallback;
-
-  for (const part of parts) {
-    val = (val as Record<string, unknown>)?.[part];
-    fb = (fb as Record<string, unknown>)?.[part];
-  }
-  return val ?? fb;
+  const walk = (dict: unknown) => key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], dict);
+  return walk(locales[locale]) ?? walk(locales.en);
 }
 
+const assertFilled = (key: string, value: string) => {
+  const left = value.match(/\{(\w+)\}/);
+  if (left) throw new Error(`i18n: "${key}" still contains the placeholder ${left[0]} — pass it in vars.`);
+  return value;
+};
+
 /**
- * Get a UI string by dot-notation key for the given locale.
- * Falls back to English if the key is missing in the target locale.
- * Optional `vars` interpolate {placeholders} in the string.
- *
- * @example ui("nav.services", locale)
- * @example ui("hero.badge", locale, { city: "Austin", year: "2012" })
+ * UI string by dot-notation key. A missing key or an unfilled {placeholder}
+ * fails the build, so neither can reach a published page.
  */
-export function ui(key: string, locale: string, vars?: Record<string, string | number>): string {
+export function ui(key: string, locale: string, vars?: Vars): string {
   const val = resolve(key, locale);
-  return typeof val === "string" ? interpolate(val, vars) : key;
+  if (typeof val !== "string") throw new Error(`i18n: missing string "${key}" (locale "${locale}"). Add it to src/i18n/en.ts.`);
+  return assertFilled(key, interpolate(val, vars));
 }
 
-/**
- * Get a structured content block (object/array of strings) by dot-notation
- * key, deep-interpolating {placeholders}. Used by page templates for section
- * copy (signs, benefits, FAQs, process steps) so ALL body copy lives in the
- * locale files and can be rewritten per niche without touching templates.
- *
- * @example blocks("blocks.servicePage.signs", locale, { service, city })
- */
-export function blocks<T = any>(key: string, locale: string, vars?: Record<string, string | number>): T {
-  return interpolateDeep(resolve(key, locale), vars) as T;
+/** Structured copy (objects/arrays of strings), deep-interpolated. */
+export function blocks<T = unknown>(key: string, locale: string, vars?: Vars): T {
+  const val = resolve(key, locale);
+  if (val === undefined) throw new Error(`i18n: missing block "${key}" (locale "${locale}"). Add it to src/i18n/en.ts.`);
+  return interpolateDeep(val, vars) as T;
 }
 
 export { en, hr };

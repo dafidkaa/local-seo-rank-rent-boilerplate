@@ -1,188 +1,126 @@
 ---
-/**
- * Header — Premium sticky nav with utility bar
- * - Utility bar: phone + trust badges
- * - Logo with accent word
- * - Desktop nav with dropdown
- * - Mobile hamburger with full-screen overlay
- * - Scroll-aware shadow
- */
-import { siteConfig, type Locale } from "@/site.config";
-import { localizedPath, servicePath, t } from "@/lib/routes";
+import Icon from "@/components/Icon.astro";
+import { siteConfig } from "@/site.config";
+import { localizedPath, servicePath, servicesHubPath, serviceAreaPath, telHref, t } from "@/lib/routes";
+import { hoursRows } from "@/lib/hours";
 import { ui } from "@/i18n";
 
 interface Props {
   locale: string;
   currentPath?: string;
-  /** hreflang alternates from seo() — lets the language switcher keep page context */
-  alternates?: Array<{ lang: string; label: string; url: string }>;
-  /**
-   * "solid"   — utility bar + glass header that sits above the page (default)
-   * "overlay" — transparent header embedded inside the hero; becomes a glass
-   *             bar once the visitor scrolls. Used by premium/visual themes.
-   */
+  alternates?: Array<{ code: string; lang: string; label: string; url: string }>;
   navStyle?: "solid" | "overlay";
 }
 const { locale, currentPath = "", alternates = [], navStyle = "solid" } = Astro.props;
-const isOverlay = navStyle === "overlay";
+
+const business = siteConfig.business;
+const showPhone = business.ctaMode !== "form_email" && business.ctaMode !== "email_only" && Boolean(business.phone);
+const contactHref = localizedPath(locale, "contact");
+const here = localizedPath(locale, currentPath);
 
 const navLinks = [
-  { label: ui("nav.home", locale),       href: localizedPath(locale) },
-  { label: ui("nav.services", locale),   href: "#services",            hasDropdown: true },
-  { label: ui("nav.locations", locale),href: localizedPath(locale, "service-area") },
-  { label: ui("nav.about", locale),      href: localizedPath(locale, "about") },
-  { label: ui("nav.blog", locale),       href: localizedPath(locale, "blog") },
-  { label: ui("nav.contact", locale),    href: localizedPath(locale, "contact") },
+  { label: ui("nav.services", locale), href: servicesHubPath(locale), children: siteConfig.mainServices },
+  { label: ui("nav.locations", locale), href: serviceAreaPath(locale) },
+  { label: ui("nav.about", locale), href: localizedPath(locale, "about") },
+  { label: ui("nav.blog", locale), href: localizedPath(locale, "blog") },
+  { label: ui("nav.contact", locale), href: contactHref }
 ];
 
-const otherLocale = siteConfig.locales.find(l => l.code !== locale);
-// Language switch keeps the visitor on the same page (translated URL when
-// slugs differ per locale); falls back to the other locale's homepage.
-const otherLocaleAlternate = otherLocale ? alternates.find((a) => a.lang === otherLocale.code) : undefined;
-const otherLocaleHref = otherLocaleAlternate
-  ? new URL(otherLocaleAlternate.url).pathname
-  : otherLocale
-    ? otherLocale.path + "/"
-    : "/";
-const logoWords = siteConfig.brand.logoText.split(" ");
-const accentWord = siteConfig.brand.logoAccent;
+const otherLocales = siteConfig.locales
+  .filter((l) => l.code !== locale)
+  .map((l) => ({
+    code: l.code,
+    label: l.label,
+    href: (() => {
+      const alt = alternates.find((a) => a.code === l.code);
+      return alt ? new URL(alt.url).pathname : `${l.path}/`;
+    })()
+  }));
+
+const hours = hoursRows(locale, ui("hours.closed", locale));
+const utilFacts = [
+  hours[0] ? `${hours[0].label} ${hours[0].text}` : "",
+  business.emergencyService ? ui("header.emergency", locale) : "",
+  business.licenseNumber ? ui("header.license", locale, { number: business.licenseNumber }) : ""
+].filter(Boolean);
 ---
 
-<!-- Utility Bar (hidden in overlay mode for a cleaner premium hero) -->
-{!isOverlay && (
-<div class="util-bar" role="banner" aria-label="Contact information">
-  <div class="container util-bar-inner">
-    <div class="util-bar-badges">
-      <span class="util-badge">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        {ui("util.available", locale)}
-      </span>
-      <span class="util-badge">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        {ui("util.licensed", locale)}
-      </span>
-      <span class="util-badge">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        {ui("util.freeEstimates", locale)}
-      </span>
+{navStyle === "solid" && (
+  <div class="util-bar on-band">
+    <div class="container util-bar-inner">
+      <ul class="util-facts">
+        {utilFacts.map((fact) => <li>{fact}</li>)}
+      </ul>
+      {showPhone && (
+        <a href={telHref(business.phone)} class="util-phone">
+          <Icon name="phone" size={14} />
+          {business.phone}
+        </a>
+      )}
     </div>
-    <a href={`tel:${siteConfig.business.phone}`} class="util-phone" aria-label={`Call ${siteConfig.business.phone}`}>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-      {siteConfig.business.phone}
-    </a>
   </div>
-</div>
 )}
 
-<!-- Main Header -->
-<header class={`site-header${isOverlay ? " site-header--overlay" : ""}`} id="site-header" role="banner">
+<header class:list={["site-header", navStyle === "overlay" && "site-header--overlay"]} data-site-header>
   <div class="container header-inner">
-    <!-- Logo -->
-    <a href={localizedPath(locale)} class="header-logo" aria-label={`${siteConfig.brand.logoText} — Home`}>
-      <span class="logo-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      </span>
-      <span class="logo-text">
-        {logoWords.map((word, i) => (
-          word === accentWord
-            ? <span class="logo-accent">{word}</span>
-            : <span>{word}{i < logoWords.length - 1 ? " " : ""}</span>
-        ))}
-      </span>
+    <a href={localizedPath(locale)} class="header-logo" aria-label={ui("a11y.homeLink", locale, { name: business.name })}>
+      <span class="logo-mark" aria-hidden="true"><Icon name={siteConfig.brand.logoIcon ?? "home"} size={20} strokeWidth={2.25} /></span>
+      <span class="logo-text">{siteConfig.brand.logoText}</span>
     </a>
 
-    <!-- Desktop Nav -->
-    <nav class="desktop-nav" aria-label="Main navigation">
-      <ul role="list">
+    <nav class="desktop-nav" aria-label={ui("a11y.mainNav", locale)}>
+      <ul>
         {navLinks.map((link) => (
-          <li class={link.hasDropdown ? "has-dropdown" : ""}>
-            <a
-              href={link.href}
-              class={`nav-link${currentPath === link.href ? " active" : ""}`}
-              aria-current={currentPath === link.href ? "page" : undefined}
-            >
+          <li class:list={[link.children && "has-dropdown"]}>
+            <a href={link.href} class="nav-link" aria-current={here === link.href ? "page" : undefined}>
               {link.label}
-              {link.hasDropdown && (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              )}
+              {link.children && <Icon name="chevron-down" size={14} strokeWidth={2.5} />}
             </a>
-            {link.hasDropdown && (
-              <div class="dropdown" role="menu" aria-label="Services menu">
-                {siteConfig.mainServices.slice(0, 8).map((service) => (
-                  <a href={servicePath(locale, service)} class="dropdown-item" role="menuitem">
-                    {t(service.title, locale)}
-                  </a>
+            {link.children && (
+              <ul class="dropdown">
+                {link.children.map((service) => (
+                  <li><a href={servicePath(locale, service)}>{t(service.title, locale)}</a></li>
                 ))}
-                <a href={localizedPath(locale, "service-area")} class="dropdown-item dropdown-item--all" role="menuitem">
-                  {ui("nav.allServices", locale)} →
-                </a>
-              </div>
+                <li class="dropdown-all"><a href={link.href}>{ui("nav.allServices", locale)}</a></li>
+              </ul>
             )}
           </li>
         ))}
       </ul>
     </nav>
 
-    <!-- Header Actions -->
     <div class="header-actions">
-      {otherLocale && (
-        <a
-          href={otherLocaleHref}
-          class="lang-toggle"
-          aria-label={ui("a11y.changeLanguage", locale)}
-          hreflang={otherLocale.code}
-        >
-          {otherLocale.code.toUpperCase()}
-        </a>
-      )}
-      <a href={localizedPath(locale, "contact")} class="btn btn-primary btn-sm header-cta">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-        {ui("nav.getEstimate", locale)}
+      {otherLocales.map((l) => (
+        <a href={l.href} class="lang-toggle" hreflang={l.code} lang={l.code} aria-label={l.label}>{l.code.toUpperCase()}</a>
+      ))}
+      <a href={contactHref} class="btn btn-primary btn-sm header-cta" data-open-form-popup data-source="header">
+        {t(business.cta, locale)}
       </a>
-      <button
-        class="mobile-toggle"
-        id="mobile-toggle"
-        aria-label={ui("a11y.openMenu", locale)}
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-        type="button"
-      >
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-label={ui("a11y.openMenu", locale)}>
+        <Icon name="menu" size={22} />
       </button>
     </div>
   </div>
 </header>
 
-<!-- Mobile Nav Overlay -->
-<div class="mobile-nav" id="mobile-nav" role="dialog" aria-label="Mobile navigation" aria-modal="true" aria-hidden="true">
-  <div class="mobile-nav-header">
-    <span class="logo-text" style="font-family:var(--font-display);font-weight:800;font-size:1.125rem;color:white">
-      {siteConfig.brand.logoText}
-    </span>
-    <button
-      class="mobile-close"
-      id="mobile-close"
-      aria-label={ui("a11y.closeMenu", locale)}
-      type="button"
-    >
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
+<dialog class="mobile-menu" data-mobile-menu aria-label={ui("a11y.mainNav", locale)}>
+  <div class="mobile-menu-top">
+    <span class="logo-text">{siteConfig.brand.logoText}</span>
+    <form method="dialog">
+      <button class="menu-toggle" type="submit" aria-label={ui("a11y.closeMenu", locale)}>
+        <Icon name="x" size={22} />
+      </button>
+    </form>
   </div>
-  <nav aria-label="Mobile navigation">
-    <ul class="mobile-nav-list" role="list">
+  <nav aria-label={ui("a11y.mainNav", locale)}>
+    <ul class="mobile-menu-list">
       {navLinks.map((link) => (
         <li>
-          <a href={link.href} class="mobile-nav-link">{link.label}</a>
-          {link.hasDropdown && (
-            <ul class="mobile-sub-list" role="list">
-              {siteConfig.mainServices.slice(0, 6).map((service) => (
-                <li>
-                  <a href={servicePath(locale, service)} class="mobile-sub-link">
-                    {t(service.title, locale)}
-                  </a>
-                </li>
+          <a href={link.href} aria-current={here === link.href ? "page" : undefined}>{link.label}</a>
+          {link.children && (
+            <ul class="mobile-menu-sub">
+              {link.children.map((service) => (
+                <li><a href={servicePath(locale, service)}>{t(service.title, locale)}</a></li>
               ))}
             </ul>
           )}
@@ -190,403 +128,303 @@ const accentWord = siteConfig.brand.logoAccent;
       ))}
     </ul>
   </nav>
-  <div class="mobile-nav-footer">
-    <a href={`tel:${siteConfig.business.phone}`} class="btn btn-primary" style="width:100%;justify-content:center">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-      {siteConfig.business.phone}
-    </a>
+  <div class="mobile-menu-actions">
+    {showPhone && (
+      <a href={telHref(business.phone)} class="btn btn-outline btn-block">
+        <Icon name="phone" size={18} />
+        {business.phone}
+      </a>
+    )}
+    <a href={contactHref} class="btn btn-primary btn-block">{t(business.cta, locale)}</a>
   </div>
-</div>
-<div class="mobile-overlay" id="mobile-overlay" aria-hidden="true"></div>
+</dialog>
 
 <style>
-  /* ── Utility Bar ── */
   .util-bar {
-    background: #0a0f1e;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(255,255,255,.06);
+    font-size: var(--text-xs);
   }
   .util-bar-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 1.5rem;
+    min-height: 2.25rem;
   }
-  .util-bar-badges {
+  .util-facts {
     display: flex;
-    align-items: center;
-    gap: clamp(10px, 2vw, 24px);
-    flex-wrap: wrap;
+    gap: 1.75rem;
+    color: var(--on-band-muted);
   }
-  .util-badge {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: rgba(255,255,255,.7);
-    font-family: var(--font-display);
-    letter-spacing: 0.01em;
-  }
-  .util-badge svg { color: var(--brand-accent); }
   .util-phone {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: var(--brand-accent);
-    letter-spacing: 0.01em;
-    transition: color var(--transition-fast);
+    gap: 0.45rem;
+    margin-left: auto;
+    font-weight: 650;
+    color: var(--on-band);
+    min-height: 2.25rem;
+    font-variant-numeric: tabular-nums;
   }
-  .util-phone:hover { color: white; }
+  .util-phone:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 
-  /* ── Main Header ── */
   .site-header {
     position: sticky;
     top: 0;
-    z-index: 100;
-    background: rgba(255, 255, 255, 0.86);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    backdrop-filter: blur(14px) saturate(1.4);
-    border-bottom: 1px solid color-mix(in srgb, var(--brand-primary) 8%, var(--color-border));
-    transition: box-shadow var(--transition-base), background var(--transition-base);
+    z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base);
   }
-  .site-header.scrolled {
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 2px 24px color-mix(in srgb, var(--primary-shadow) 12%, transparent);
-  }
-
-  /* ── Overlay variant: header embedded inside the hero ──────────────────────
-     Transparent and light-on-dark while at the top of the page, then turns
-     into the regular glass bar once the visitor scrolls. Requires every page
-     to open with a dark hero — all boilerplate templates do. */
-  .site-header--overlay {
-    position: fixed;
-    left: 0;
-    right: 0;
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  }
-  .site-header--overlay:not(.scrolled) .logo-text,
-  .site-header--overlay:not(.scrolled) .logo-text span,
-  .site-header--overlay:not(.scrolled) .nav-link {
-    color: white;
-  }
-  .site-header--overlay:not(.scrolled) .logo-accent { color: var(--brand-accent); }
-  .site-header--overlay:not(.scrolled) .nav-link:hover { color: var(--brand-accent); }
-  .site-header--overlay:not(.scrolled) .lang-toggle {
-    color: white;
-    border-color: rgba(255, 255, 255, 0.4);
-  }
-  .site-header--overlay:not(.scrolled) .logo-icon {
-    background: rgba(255, 255, 255, 0.14);
-    color: white;
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-  .site-header--overlay:not(.scrolled) .hamburger-line { background: white; }
-  .site-header--overlay.scrolled {
-    background: rgba(255, 255, 255, 0.92);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    backdrop-filter: blur(14px) saturate(1.4);
-    border-bottom: 1px solid color-mix(in srgb, var(--brand-primary) 8%, var(--color-border));
-  }
-
   .header-inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    height: 68px;
+    gap: 2rem;
+    min-height: var(--header-h);
   }
-
-  /* Logo */
   .header-logo {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    flex-shrink: 0;
+    gap: 0.65rem;
+    flex: none;
+    color: var(--ink);
   }
-  .logo-icon {
-    width: 40px;
-    height: 40px;
-    background: var(--brand-primary);
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    flex-shrink: 0;
+    background: var(--brand-primary);
+    color: var(--accent-on-band);
   }
   .logo-text {
     font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 800;
-    color: var(--brand-primary);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    font-weight: var(--display-weight);
+    font-size: 1.1875rem;
+    letter-spacing: var(--display-tracking);
+    line-height: 1.1;
   }
-  .logo-accent { color: var(--brand-accent); }
 
-  /* Desktop nav */
-  .desktop-nav { display: flex; }
-  .desktop-nav ul {
+  .desktop-nav {
+    margin-left: auto;
+  }
+  .desktop-nav > ul {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 0.25rem;
   }
-  .desktop-nav li { position: relative; }
-
+  .desktop-nav > ul > li {
+    position: relative;
+  }
   .nav-link {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 8px 14px;
-    font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #334155;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    font-size: var(--text-sm);
+    font-weight: 550;
+    color: var(--ink);
     border-radius: var(--radius-md);
-    transition: color var(--transition-fast), background var(--transition-fast);
-    white-space: nowrap;
+    transition: background-color var(--transition-fast);
   }
-  .nav-link:hover, .nav-link.active {
-    color: var(--brand-primary);
-    background: var(--color-surface-alt);
+  .nav-link:hover,
+  .has-dropdown:focus-within > .nav-link {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
   }
-  .nav-link.active { color: var(--brand-accent-dark); }
-
-  /* Dropdown */
+  .nav-link[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+    text-decoration-color: var(--brand-accent);
+  }
+  .nav-link :global(svg) {
+    transition: transform var(--transition-fast);
+  }
+  .has-dropdown:hover .nav-link :global(svg),
+  .has-dropdown:focus-within .nav-link :global(svg) {
+    transform: rotate(180deg);
+  }
   .dropdown {
     position: absolute;
-    top: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%);
-    min-width: 220px;
-    background: white;
-    border: 1px solid var(--color-border);
+    top: 100%;
+    left: 0;
+    min-width: 17rem;
+    padding: 0.5rem;
+    background: var(--surface);
+    color: var(--brand-dark);
+    border: 1px solid color-mix(in srgb, var(--brand-dark) 14%, var(--brand-light));
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xl);
-    padding: 8px;
+    box-shadow: var(--shadow-lg);
     opacity: 0;
     visibility: hidden;
-    transform: translateX(-50%) translateY(-8px);
-    transition: opacity var(--transition-base), transform var(--transition-base), visibility var(--transition-base);
-    z-index: 200;
+    transform: translateY(-0.25rem);
+    transition: opacity var(--transition-fast), transform var(--transition-fast), visibility var(--transition-fast);
   }
   .has-dropdown:hover .dropdown,
   .has-dropdown:focus-within .dropdown {
     opacity: 1;
     visibility: visible;
-    transform: translateX(-50%) translateY(0);
+    transform: none;
   }
-  .dropdown-item {
+  .dropdown a {
     display: block;
-    padding: 9px 14px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #334155;
-    border-radius: var(--radius-md);
-    transition: background var(--transition-fast), color var(--transition-fast);
+    padding: 0.6rem 0.75rem;
+    font-size: var(--text-sm);
+    border-radius: var(--radius-sm);
   }
-  .dropdown-item:hover {
-    background: var(--color-surface-alt);
-    color: var(--brand-primary);
+  .dropdown a:hover {
+    background: color-mix(in srgb, var(--brand-dark) 7%, transparent);
   }
-  .dropdown-item--all {
-    margin-top: 4px;
-    border-top: 1px solid var(--color-border);
-    padding-top: 12px;
-    font-weight: 700;
-    color: var(--brand-accent-dark);
+  .dropdown-all {
+    margin-top: 0.25rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid color-mix(in srgb, var(--brand-dark) 14%, var(--brand-light));
+    font-weight: 650;
   }
 
-  /* Header actions */
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
+    gap: 0.5rem;
   }
   .lang-toggle {
-    padding: 6px 12px;
-    font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: var(--color-text-muted);
-    border: 1.5px solid var(--color-border);
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: var(--text-xs);
+    font-weight: 650;
+    color: var(--ink-muted);
     border-radius: var(--radius-md);
-    transition: border-color var(--transition-fast), color var(--transition-fast);
   }
   .lang-toggle:hover {
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
   }
-
-  /* Hamburger */
-  .mobile-toggle {
+  .menu-toggle {
     display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-    width: 40px;
-    height: 40px;
-    background: none;
-    border: 1.5px solid var(--color-border);
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--ink);
     border-radius: var(--radius-md);
-    cursor: pointer;
-    padding: 0;
-    transition: border-color var(--transition-fast);
   }
-  .mobile-toggle:hover { border-color: var(--brand-primary); }
-  .hamburger-line {
-    width: 18px;
-    height: 2px;
-    background: var(--color-text);
-    border-radius: 2px;
-    transition: transform var(--transition-base), opacity var(--transition-base);
-    display: block;
+  .menu-toggle:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
   }
 
-  /* Mobile nav overlay */
-  .mobile-nav {
+  .site-header--overlay {
     position: fixed;
-    inset: 0;
-    z-index: 300;
+    inset: 0 0 auto 0;
+    background: transparent;
+    border-color: transparent;
+    --ink: #ffffff;
+    --ink-muted: rgb(255 255 255 / 0.8);
+  }
+  .site-header--overlay .logo-mark {
+    background: rgb(255 255 255 / 0.14);
+    color: #ffffff;
+  }
+  .site-header--overlay[data-scrolled] {
+    background: var(--paper);
+    border-color: var(--line);
+    --ink: var(--brand-dark);
+    --ink-muted: color-mix(in srgb, var(--brand-dark) 72%, var(--brand-light));
+  }
+  .site-header--overlay[data-scrolled] .logo-mark {
     background: var(--brand-primary);
+    color: var(--accent-on-band);
+  }
+
+  .mobile-menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--container-pad) 1.5rem;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-y: auto;
+  }
+  .mobile-menu[open] {
     display: flex;
     flex-direction: column;
-    transform: translateX(100%);
-    transition: transform var(--transition-slow);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
   }
-  .mobile-nav.open { transform: translateX(0); }
-
-  .mobile-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 299;
-    background: rgba(0,0,0,.5);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--transition-slow), visibility var(--transition-slow);
-    backdrop-filter: blur(2px);
+  .mobile-menu::backdrop {
+    background: var(--paper);
   }
-  .mobile-overlay.open { opacity: 1; visibility: visible; }
-
-  .mobile-nav-header {
+  .mobile-menu-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px;
-    border-bottom: 1px solid rgba(255,255,255,.1);
+    min-height: var(--header-h);
   }
-  .mobile-close {
-    width: 40px;
-    height: 40px;
-    background: rgba(255,255,255,.1);
-    border: none;
-    border-radius: var(--radius-md);
-    color: white;
-    cursor: pointer;
+  .mobile-menu .menu-toggle {
+    display: grid;
+  }
+  .mobile-menu-list {
+    padding-block: 1rem;
+  }
+  .mobile-menu-list > li {
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-menu-list > li > a {
     display: flex;
     align-items: center;
-    justify-content: center;
-    transition: background var(--transition-fast);
-  }
-  .mobile-close:hover { background: rgba(255,255,255,.2); }
-
-  .mobile-nav-list { padding: 16px 24px; flex: 1; }
-  .mobile-nav-link {
-    display: block;
-    padding: 14px 0;
+    min-height: 3.5rem;
     font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: white;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    transition: color var(--transition-fast);
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
   }
-  .mobile-nav-link:hover { color: var(--brand-accent); }
-
-  .mobile-sub-list { padding: 8px 0 8px 16px; }
-  .mobile-sub-link {
-    display: block;
-    padding: 8px 0;
-    font-size: 0.9375rem;
-    color: rgba(255,255,255,.7);
-    transition: color var(--transition-fast);
+  .mobile-menu-sub {
+    padding-bottom: 0.75rem;
   }
-  .mobile-sub-link:hover { color: var(--brand-accent); }
-
-  .mobile-nav-footer {
-    padding: 20px 24px;
-    border-top: 1px solid rgba(255,255,255,.1);
+  .mobile-menu-sub a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--ink-muted);
+  }
+  .mobile-menu-actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
   }
 
-  /* Responsive */
-  @media (max-width: 1024px) {
-    .desktop-nav { display: none; }
-    .mobile-toggle { display: flex; }
-    .header-cta { display: none; }
+  @media (max-width: 64rem) {
+    .desktop-nav {
+      display: none;
+    }
+    .header-actions {
+      margin-left: auto;
+    }
+    .menu-toggle {
+      display: grid;
+    }
   }
-  @media (max-width: 640px) {
-    .util-bar-badges { display: none; }
-    .util-bar-inner { justify-content: center; }
+  @media (max-width: 40rem) {
+    .util-facts li:not(:first-child) {
+      display: none;
+    }
+    .header-cta {
+      display: none;
+    }
+    .logo-text {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dropdown,
+    .site-header {
+      transition: none;
+    }
   }
 </style>
-
-<script is:inline>
-(function() {
-  // Scroll shadow
-  var header = document.getElementById("site-header");
-  if (header) {
-    var onScroll = function() {
-      header.classList.toggle("scrolled", window.scrollY > 10);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
-
-  // Mobile nav
-  var toggle  = document.getElementById("mobile-toggle");
-  var closeBtn = document.getElementById("mobile-close");
-  var nav     = document.getElementById("mobile-nav");
-  var overlay = document.getElementById("mobile-overlay");
-
-  function openNav() {
-    if (!nav || !overlay || !toggle) return;
-    nav.classList.add("open");
-    overlay.classList.add("open");
-    nav.setAttribute("aria-hidden", "false");
-    toggle.setAttribute("aria-expanded", "true");
-    document.body.style.overflow = "hidden";
-    if (closeBtn) closeBtn.focus();
-  }
-  function closeNav() {
-    if (!nav || !overlay || !toggle) return;
-    nav.classList.remove("open");
-    overlay.classList.remove("open");
-    nav.setAttribute("aria-hidden", "true");
-    toggle.setAttribute("aria-expanded", "false");
-    document.body.style.overflow = "";
-    toggle.focus();
-  }
-
-  if (toggle) toggle.addEventListener("click", openNav);
-  if (closeBtn) closeBtn.addEventListener("click", closeNav);
-  if (overlay) overlay.addEventListener("click", closeNav);
-
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape" && nav && nav.classList.contains("open")) closeNav();
-  });
-})();
-</script>

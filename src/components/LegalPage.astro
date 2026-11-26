@@ -1,0 +1,65 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getEntry } from "astro:content";
+import { siteConfig } from "@/site.config";
+import { dateLocale } from "@/lib/routes";
+import { seo } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
+import { fillTokens, renderMarkdown } from "@/lib/markdown";
+import { ui } from "@/i18n";
+
+interface Props {
+  locale: string;
+  slug: string;
+  path: string;
+}
+const { locale, slug, path } = Astro.props;
+const entry = (await getEntry("legal", `${locale}/${slug}`)) ?? (await getEntry("legal", `${siteConfig.defaultLocale}/${slug}`));
+if (!entry) throw new Error(`Missing legal page: src/content/legal/${locale}/${slug}.md`);
+const b = siteConfig.business;
+const tokens = {
+  business: b.name,
+  legalName: b.legalName || b.name,
+  email: b.email,
+  phone: b.phone,
+  city: b.city,
+  region: b.region,
+  siteUrl
+};
+const html = await renderMarkdown(fillTokens(entry.body, tokens));
+const meta = seo({
+  locale,
+  path,
+  title: `${entry.data.title} | ${b.name}`,
+  description: fillTokens(entry.data.description, tokens)
+});
+const updated = new Intl.DateTimeFormat(dateLocale(locale), { year: "numeric", month: "long", day: "numeric" }).format(
+  new Date(siteConfig.legalLastUpdated)
+);
+---
+
+<BaseLayout seo={meta}>
+  <article class="section legal">
+    <div class="container container-narrow">
+      <h1>{entry.data.title}</h1>
+      <p class="legal-updated">{ui("pages.legal.updated", locale, { date: updated })}</p>
+      <div class="prose" set:html={html} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-top: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+  .legal h1 {
+    font-size: var(--text-3xl);
+  }
+  .legal-updated {
+    margin: 1rem 0 2.5rem;
+    font-size: var(--text-sm);
+  }
+  :global(html[data-nav="overlay"]) .legal {
+    padding-top: calc(var(--header-h) + 3rem);
+  }
+</style>

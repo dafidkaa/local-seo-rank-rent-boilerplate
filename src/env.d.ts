@@ -1,5 +1,17 @@
 /// <reference path="../.astro/types.d.ts" />
-interface ImportMetaEnv {
-  readonly SITE?: string;
-  readonly SITE_URL?: string;
+
+declare namespace astroHTML.JSX {
+  interface FormHTMLAttributes {
+    toolname?: string;
+    tooldescription?: string;
+  }
+  interface InputHTMLAttributes {
+    toolparamdescription?: string;
+  }
+  interface SelectHTMLAttributes {
+    toolparamdescription?: string;
+  }
+  interface TextareaHTMLAttributes {
+    toolparamdescription?: string;
+  }
 }

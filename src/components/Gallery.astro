@@ -1,4 +1,5 @@
 ---
+import { plainSrc } from "@/lib/images";
 /**
  * Gallery — image-rich proof section with lightbox
  * ================================================
@@ -22,18 +23,17 @@ const galleryId = `gal-${Math.abs([...(title ?? "g")].reduce((h, c) => (h * 31 +
 {images.length > 0 && (
   <section class="gallery-section section" aria-label={title ?? "Gallery"}>
     <div class="container">
-      {(title || eyebrow) && (
-        <div class="section-header center">
-          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {title && (
+        <div class="section-head">
           {title && <h2>{title}</h2>}
           {lead && <p class="gallery-lead">{lead}</p>}
         </div>
       )}
-      <div class="gallery-grid" data-gallery={galleryId} data-reveal>
+      <div class="gallery-grid" data-gallery={galleryId}>
         {images.map((img, i) => (
           <button type="button" class={`gallery-item${i === 0 ? " gallery-item--featured" : ""}`} data-gallery-index={i} aria-label={`Open image: ${img.alt}`}>
             <img
-              src={img.src}
+              src={plainSrc(img.src)}
               alt={img.alt}
               width={i === 0 ? 1200 : 600}
               height={i === 0 ? 800 : 400}

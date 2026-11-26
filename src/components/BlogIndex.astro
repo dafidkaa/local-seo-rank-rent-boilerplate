@@ -1,0 +1,72 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/Hero.astro";
+import PostList from "@/components/PostList.astro";
+import FinalCta from "@/components/FinalCta.astro";
+import { localizedPath } from "@/lib/routes";
+import { breadcrumbSchema, buildCanonical, seo, webPageSchema } from "@/lib/seo";
+import { PAGE_SIZE, postsFor } from "@/lib/blog";
+import { baseVars } from "@/lib/content";
+import { ui } from "@/i18n";
+
+interface Props {
+  locale: string;
+  page: number;
+}
+const { locale, page } = Astro.props;
+const vars = baseVars(locale);
+const P = (key: string, extra = {}) => ui(`pages.blog.${key}`, locale, { ...vars, ...extra });
+const all = await postsFor(locale);
+const total = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+const posts = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+const pagePath = (n: number) => localizedPath(locale, n === 1 ? "blog" : `blog/page/${n}`);
+const crumbs = [
+  { name: ui("pages.common.home", locale), url: localizedPath(locale) },
+  { name: ui("nav.blog", locale), url: localizedPath(locale, "blog") }
+];
+const meta = seo({
+  locale,
+  path: page === 1 ? "blog" : `blog/page/${page}`,
+  title: page === 1 ? P("title") : `${P("page", { page, total })} | ${P("title")}`,
+  description: P("description")
+});
+meta.schema = [
+  webPageSchema(locale, meta.title, meta.canonical, meta.description, "CollectionPage"),
+  breadcrumbSchema(crumbs.map((c) => ({ name: c.name, url: buildCanonical(locale, c.url) })))
+];
+---
+
+<BaseLayout seo={meta}>
+  <Hero title={P("h1")} text={P("lead")} locale={locale} breadcrumbs={crumbs} />
+  <section class="section">
+    <div class="container">
+      <PostList posts={posts} locale={locale} />
+      {total > 1 && (
+        <nav class="pager" aria-label={P("page", { page, total })}>
+          {page > 1 ? <a class="btn btn-outline" href={pagePath(page - 1)} rel="prev">{P("newer")}</a> : <span />}
+          <span class="pager-status">{P("page", { page, total })}</span>
+          {page < total ? <a class="btn btn-outline" href={pagePath(page + 1)} rel="next">{P("older")}</a> : <span />}
+        </nav>
+      )}
+    </div>
+  </section>
+  <FinalCta locale={locale} />
+</BaseLayout>
+
+<style>
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+  .pager > :last-child {
+    justify-self: end;
+  }
+  .pager-status {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

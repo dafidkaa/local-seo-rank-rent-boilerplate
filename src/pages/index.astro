@@ -1,15 +1,19 @@
 ---
 import { siteConfig } from "@/site.config";
-const target = `/${siteConfig.defaultLocale}/`;
+import { absoluteUrl } from "@/lib/site";
+
+const target = absoluteUrl(`/${siteConfig.defaultLocale}/`);
 ---
+<!doctype html>
 <html lang={siteConfig.defaultLocale}>
   <head>
     <meta charset="utf-8" />
+    <meta name="robots" content="noindex, follow" />
     <meta http-equiv="refresh" content={`0; url=${target}`} />
     <link rel="canonical" href={target} />
     <title>{siteConfig.business.name}</title>
   </head>
   <body>
-    <a href={target}>Continue to {siteConfig.business.name}</a>
+    <a href={target}>{siteConfig.business.name}</a>
   </body>
 </html>

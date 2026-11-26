@@ -1,235 +1,316 @@
 ---
-/**
- * Hero — Inner page hero (About, Service, Location, Contact, etc.)
- * - Thin: ~30-36vh — shows content immediately below the fold
- * - Breadcrumbs rendered INSIDE the hero at the bottom for UX clarity
- * - Lighter overlay so background photo is visible but text remains readable
- * - Primary CTA always triggers global form popup
- * - Secondary/tertiary CTAs: phone or email based on ctaMode in site.config
- */
-import { siteConfig, type Locale } from "@/site.config";
-import { t } from "@/lib/routes";
+import Icon from "@/components/Icon.astro";
+import Img from "@/components/Img.astro";
+import { siteConfig } from "@/site.config";
+import { localizedPath, telHref, t } from "@/lib/routes";
+import { ui } from "@/i18n";
+
 interface BreadcrumbItem {
   name: string;
   url?: string;
 }
 interface Props {
-  eyebrow?: string;
   title: string;
   text?: string;
   image?: string;
   imageAlt?: string;
-  locale?: Locale;
-  size?: "thin" | "normal" | "large";
+  locale?: string;
+  variant?: "home" | "inner";
   primaryText?: string;
-  /** @deprecated — popup handles primary CTA; kept for backward compat */
-  primaryHref?: string;
   secondaryHref?: string;
   secondaryText?: string;
-  /** @deprecated — use site.config.ts trust badges instead */
-  badges?: string[];
-  /** Breadcrumb items to render inside the hero bottom bar */
+  service?: string;
   breadcrumbs?: BreadcrumbItem[];
+  facts?: Array<{ value: string; label: string }>;
+  eyebrow?: string;
+  size?: string;
 }
+
 const {
-  eyebrow,
   title,
   text,
-  image = (siteConfig.brand as any).images?.hero ?? 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1920&q=80',
-  locale = "en",
-  size = "thin",
+  image = siteConfig.brand.images.hero,
+  imageAlt = "",
+  locale = siteConfig.defaultLocale,
+  variant = "inner",
   primaryText,
   secondaryHref,
   secondaryText,
+  service,
   breadcrumbs,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  primaryHref: _primaryHref,
-  badges: _badges,
+  facts = []
 } = Astro.props;
-const ctaMode = siteConfig.business.ctaMode ?? "form_phone";
-const phone   = siteConfig.business.phone;
-const email   = siteConfig.business.email;
-const ctaLabel = primaryText ?? t(siteConfig.business.cta, locale);
+
+const business = siteConfig.business;
+const mode = business.ctaMode;
+const showForm = mode !== "phone_only" && mode !== "email_only";
+const showPhone = (mode === "form_phone" || mode === "form_phone_email" || mode === "phone_only") && Boolean(business.phone);
+const showEmail = (mode === "form_email" || mode === "form_phone_email" || mode === "email_only") && Boolean(business.email);
+const composition = variant === "home" ? siteConfig.brand.personality.hero : "band";
 ---
-<section class={`inner-hero inner-hero--${size}`} aria-label={title}>
-  <img src={image} alt="" role="presentation" class="inner-hero-bg" width="1920" height="600" loading="eager" fetchpriority="high" decoding="async" />
-  <div class="inner-hero-overlay" aria-hidden="true"></div>
-  <div class="inner-hero-body">
-    <div class="container inner-hero-content">
-      {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav class="inner-hero-breadcrumbs" aria-label="Breadcrumb">
-          <ol class="inner-hero-crumb-list" itemscope itemtype="https://schema.org/BreadcrumbList">
+
+<section class:list={["hero", `hero--${composition}`, composition !== "split" && "on-band"]} data-hero={composition}>
+  {composition === "photo" && (
+    <div class="hero-media">
+      <Img src={image} alt={imageAlt} priority sizes="100vw" widths={[640, 960, 1440, 1920]} />
+    </div>
+  )}
+  <div class="container hero-inner">
+    <div class="hero-copy" data-enter>
+      {breadcrumbs && breadcrumbs.length > 1 && (
+        <nav class="hero-crumbs" aria-label={ui("a11y.breadcrumb", locale)}>
+          <ol>
             {breadcrumbs.map((crumb, i) => (
-              <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+              <li>
                 {i < breadcrumbs.length - 1 && crumb.url ? (
-                  <a href={crumb.url} itemprop="item" class="inner-hero-crumb-link">
-                    <span itemprop="name">{crumb.name}</span>
-                  </a>
+                  <a href={crumb.url}>{crumb.name}</a>
                 ) : (
-                  <span itemprop="name" aria-current="page" class="inner-hero-crumb-current">{crumb.name}</span>
-                )}
-                <meta itemprop="position" content={String(i + 1)} />
-                {i < breadcrumbs.length - 1 && (
-                  <span class="inner-hero-crumb-sep" aria-hidden="true">›</span>
+                  <span aria-current="page">{crumb.name}</span>
                 )}
               </li>
             ))}
           </ol>
         </nav>
       )}
-      {eyebrow && (
-        <p class="inner-hero-eyebrow">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          {eyebrow}
-        </p>
-      )}
-      <h1 class="inner-hero-heading">{title}</h1>
-      {text && <p class="inner-hero-text">{text}</p>}
-      <div class="inner-hero-actions">
-        <button type="button" class="btn btn-primary btn-lg" data-open-form-popup aria-haspopup="dialog">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-          {ctaLabel}
-        </button>
-        {secondaryHref ? (
-          <a href={secondaryHref} class="btn btn-secondary btn-lg">{secondaryText ?? "Learn More"}</a>
-        ) : (ctaMode === "form_phone" || ctaMode === "form_phone_email" || ctaMode === "phone_only") && phone ? (
-          <a href={`tel:${phone}`} class="btn btn-secondary btn-lg">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-            {phone}
-          </a>
-        ) : (ctaMode === "form_email" || ctaMode === "email_only") && email ? (
-          <a href={`mailto:${email}`} class="btn btn-secondary btn-lg">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            {email}
-          </a>
-        ) : null}
-        {ctaMode === "form_phone_email" && email && (
-          <a href={`mailto:${email}`} class="btn btn-ghost btn-lg">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            {email}
+      <h1>{title}</h1>
+      {text && <p class="hero-text">{text}</p>}
+      <div class="hero-actions">
+        {showForm && (
+          <a href={localizedPath(locale, "contact")} class="btn btn-primary btn-lg" data-open-form-popup data-source="hero" data-service={service}>
+            {primaryText ?? t(business.cta, locale)}
           </a>
         )}
+        {secondaryHref ? (
+          <a href={secondaryHref} class="btn btn-outline btn-lg">{secondaryText}</a>
+        ) : showPhone ? (
+          <a href={telHref(business.phone)} class="btn btn-outline btn-lg">
+            <Icon name="phone" size={18} />
+            {business.phone}
+          </a>
+        ) : showEmail ? (
+          <a href={`mailto:${business.email}`} class="btn btn-outline btn-lg">
+            <Icon name="mail" size={18} />
+            {business.email}
+          </a>
+        ) : null}
       </div>
+      {facts.length > 0 && (
+        <dl class="hero-facts">
+          {facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
+    {composition !== "photo" && (
+      <div class="hero-media" data-enter-media>
+        <Img
+          src={image}
+          alt={imageAlt}
+          priority
+          sizes="(min-width: 64rem) 50vw, 100vw"
+          widths={[480, 800, 1200, 1600]}
+        />
+      </div>
+    )}
   </div>
 </section>
+
 <style>
-  .inner-hero {
+  .hero {
     position: relative;
     isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    overflow: hidden;
-    background: #0a0f1e;
   }
-  /* Shorter heights — show content immediately below the fold */
-  .inner-hero--thin   { min-height: clamp(200px, 30vh, 320px); }
-  .inner-hero--normal { min-height: clamp(260px, 42vh, 420px); }
-  .inner-hero--large  { min-height: clamp(320px, 55vh, 520px); }
-  .inner-hero-bg {
-    position: absolute;
-    inset: 0;
+  .hero h1 {
+    max-width: 16ch;
+  }
+  .hero-text {
+    max-width: 34rem;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  .hero-copy {
+    display: grid;
+    gap: 1.5rem;
+    align-content: end;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .hero-media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    z-index: -2;
   }
-  /* Lighter overlay — background photo is visible, text still readable */
-  .inner-hero-overlay {
+
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .hero-facts > div {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .hero-facts dt {
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+  .hero-facts dd {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+  .hero-crumbs li + li::before {
+    content: "/";
+    margin-right: 0.4rem;
+    opacity: 0.6;
+  }
+  .hero-crumbs a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--transition-fast);
+  }
+  .hero-crumbs a:hover {
+    text-decoration-color: currentColor;
+  }
+  .hero-crumbs [aria-current] {
+    color: var(--ink);
+  }
+
+  .hero--photo {
+    display: grid;
+    min-height: clamp(34rem, 100svh - 6.75rem, 52rem);
+    background: var(--brand-dark);
+  }
+  .hero--photo .hero-media {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(to right,
-        color-mix(in srgb, var(--brand-secondary) 84%, black) 0%,
-        color-mix(in srgb, var(--brand-secondary) 62%, transparent) 45%,
-        color-mix(in srgb, var(--brand-secondary) 26%, transparent) 100%),
-      linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 55%),
-      radial-gradient(700px 360px at 95% 115%, var(--accent-glow), transparent 60%);
+    z-index: -2;
+  }
+  .hero--photo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
     z-index: -1;
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--brand-dark) 94%, transparent) 0%, color-mix(in srgb, var(--brand-dark) 78%, transparent) 38%, transparent 78%),
+      linear-gradient(0deg, color-mix(in srgb, var(--brand-dark) 70%, transparent) 0%, transparent 45%);
   }
-  .inner-hero-body {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    flex: 1;
-    position: relative;
-    z-index: 1;
+  .hero--photo .hero-inner {
+    display: grid;
+    align-items: end;
+    padding-block: clamp(6rem, 4rem + 8vw, 9rem) clamp(2.5rem, 2rem + 3vw, 4.5rem);
   }
-  .inner-hero-content {
-    padding-block: clamp(28px, 4vw, 52px);
+  .hero--photo .hero-copy {
+    max-width: 44rem;
   }
-  .inner-hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--brand-accent);
-    margin: 0 0 10px;
+  .hero--photo .hero-facts {
+    border-color: rgb(255 255 255 / 0.28);
   }
-  .inner-hero-heading {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3.5vw, 2.5rem);
-    font-weight: 800;
-    color: white;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    margin: 0 0 10px;
-    max-width: 700px;
-    text-wrap: balance;
+
+  .hero--split {
+    background: var(--paper);
   }
-  .inner-hero-text {
-    font-size: clamp(0.875rem, 1.3vw, 1rem);
-    color: rgba(255,255,255,.78);
-    line-height: 1.65;
-    margin: 0 0 20px;
-    max-width: 560px;
+  .hero--split .hero-inner,
+  .hero--band .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: stretch;
   }
-  .inner-hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
+  .hero--split .hero-inner {
+    min-height: clamp(32rem, 100svh - 6.75rem, 48rem);
+    padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
   }
-  .btn-ghost {
-    background: transparent;
-    border: 1.5px solid rgba(255,255,255,.35);
-    color: rgba(255,255,255,.85);
+  .hero--split .hero-copy {
+    align-content: center;
   }
-  .btn-ghost:hover {
-    background: rgba(255,255,255,.1);
-    border-color: rgba(255,255,255,.6);
-    color: white;
+  .hero--split .hero-media {
+    border-radius: var(--radius-2xl);
+    overflow: clip;
+    min-height: 20rem;
   }
-  /* ── Breadcrumbs — subtle inline trail at the top of the hero content ──── */
-  .inner-hero-breadcrumbs { margin: 0 0 14px; }
-  .inner-hero-crumb-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem 0.45rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-family: var(--font-display);
-    font-size: 0.78rem;
-    letter-spacing: 0.01em;
+
+  .hero--band .hero-inner {
+    padding-right: 0;
+    max-width: none;
+    padding-left: max(var(--container-pad), calc((100vw - var(--container-max)) / 2 + var(--container-pad)));
   }
-  .inner-hero-crumb-list li { display: inline-flex; align-items: center; gap: 0.45rem; }
-  .inner-hero-crumb-link {
-    color: rgba(255,255,255,.6);
-    text-decoration: none;
-    transition: color 0.15s;
+  .hero--band .hero-copy {
+    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+    align-content: center;
   }
-  .inner-hero-crumb-link:hover { color: white; }
-  .inner-hero-crumb-current { color: rgba(255,255,255,.92); font-weight: 600; }
-  .inner-hero-crumb-sep { color: rgba(255,255,255,.32); }
-  @media (max-width: 640px) {
-    .inner-hero-actions { flex-direction: column; align-items: flex-start; }
-    .inner-hero-actions .btn { width: 100%; justify-content: center; }
+  .hero--band h1 {
+    font-size: var(--text-3xl);
+    max-width: 20ch;
+  }
+  .hero--band .hero-media {
+    min-height: 100%;
+    max-height: 34rem;
+  }
+  :global(html[data-nav="overlay"]) .hero--band .hero-copy,
+  :global(html[data-nav="overlay"]) .hero--photo .hero-inner {
+    padding-top: calc(var(--header-h) + 3rem);
+  }
+
+  @media (max-width: 64rem) {
+    .hero--split .hero-inner,
+    .hero--band .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: 0;
+      gap: 0;
+      min-height: 0;
+    }
+    .hero--split .hero-inner {
+      padding-block: 0;
+    }
+    .hero--split .hero-copy,
+    .hero--band .hero-copy {
+      padding: clamp(2.5rem, 2rem + 3vw, 4rem) var(--container-pad);
+    }
+    .hero--split .hero-media,
+    .hero--band .hero-media {
+      border-radius: 0;
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+      max-height: 22rem;
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero--photo {
+      min-height: clamp(32rem, 100svh - 6.75rem, 44rem);
+    }
+    .hero--photo::before {
+      background: linear-gradient(0deg, color-mix(in srgb, var(--brand-dark) 96%, transparent) 0%, color-mix(in srgb, var(--brand-dark) 80%, transparent) 55%, color-mix(in srgb, var(--brand-dark) 30%, transparent) 100%);
+    }
+    .hero-actions .btn {
+      width: 100%;
+    }
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

@@ -1,0 +1,87 @@
+---
+import Img from "@/components/Img.astro";
+import { siteConfig } from "@/site.config";
+import { blogPostPath, dateLocale, t } from "@/lib/routes";
+import type { Post } from "@/lib/blog";
+
+interface Props {
+  posts: Post[];
+  locale: string;
+}
+const { posts, locale } = Astro.props;
+const fmt = new Intl.DateTimeFormat(dateLocale(locale), { year: "numeric", month: "long", day: "numeric" });
+const category = (id: string) => {
+  const found = siteConfig.blogCategories.find((c) => c.id === id);
+  return found ? t(found.label, locale) : "";
+};
+---
+
+<ul class="post-list">
+  {posts.map((post) => (
+    <li>
+      <a href={blogPostPath(locale, post.key)}>
+        {post.data.image && (
+          <div class="media post-thumb">
+            <Img src={post.data.image} alt="" sizes="(min-width: 48rem) 16rem, 100vw" widths={[320, 480, 640, 960]} />
+          </div>
+        )}
+        <div class="post-text">
+          <p class="post-meta">
+            <time datetime={post.data.date}>{fmt.format(new Date(post.data.date))}</time>
+            {category(post.data.category) && <span>{category(post.data.category)}</span>}
+          </p>
+          <h2>{post.data.title}</h2>
+          <p>{post.data.description}</p>
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .post-list {
+    border-top: 1px solid var(--line-strong);
+  }
+  a {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: clamp(1.25rem, 1rem + 2vw, 3rem);
+    align-items: center;
+    padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .post-thumb {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+  }
+  .post-text {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    font-size: var(--text-2xl);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--transition-base);
+  }
+  a:hover h2 {
+    text-decoration-color: var(--brand-accent);
+  }
+  @media (max-width: 48rem) {
+    a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .post-thumb {
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

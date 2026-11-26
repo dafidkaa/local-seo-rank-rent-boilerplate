@@ -1,0 +1,56 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/Hero.astro";
+import ServiceCard from "@/components/ServiceCard.astro";
+import FinalCta from "@/components/FinalCta.astro";
+import { siteConfig, allServices } from "@/site.config";
+import { localizedPath, servicePath, servicesHubPath, subservicePath, t } from "@/lib/routes";
+import { breadcrumbSchema, buildCanonical, seo, webPageSchema } from "@/lib/seo";
+import { baseVars } from "@/lib/content";
+import { ui } from "@/i18n";
+
+export function getStaticPaths() {
+  return siteConfig.locales.map((locale) => ({ params: { lang: locale.code } }));
+}
+
+const locale = Astro.params.lang as string;
+const vars = { ...baseVars(locale), count: allServices.length };
+const P = (key: string) => ui(`servicesPage.${key}`, locale, vars);
+const path = servicesHubPath(locale);
+const crumbs = [
+  { name: ui("pages.common.home", locale), url: localizedPath(locale) },
+  { name: ui("nav.services", locale), url: path }
+];
+const meta = seo({ locale, path: "services", title: P("title"), description: P("description") });
+meta.schema = [
+  webPageSchema(locale, meta.title, meta.canonical, meta.description, "CollectionPage"),
+  breadcrumbSchema(crumbs.map((c) => ({ name: c.name, url: buildCanonical(locale, c.url) })))
+];
+---
+
+<BaseLayout seo={meta}>
+  <Hero title={P("heading")} text={P("lead")} locale={locale} breadcrumbs={crumbs} />
+  <section class="section">
+    <div class="container services-grid">
+      {allServices.map((service) => (
+        <ServiceCard
+          heading="h2"
+          title={t(service.title, locale)}
+          description={t(service.short, locale)}
+          image={service.image}
+          href={servicePath(locale, service)}
+          links={service.children.map((child) => ({ label: t(child.title, locale), href: subservicePath(locale, service, child) }))}
+        />
+      ))}
+    </div>
+  </section>
+  <FinalCta locale={locale} />
+</BaseLayout>
+
+<style>
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: clamp(2.5rem, 1.5rem + 3vw, 4rem) clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+</style>

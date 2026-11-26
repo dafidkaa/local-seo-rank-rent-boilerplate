@@ -1,152 +1,126 @@
 ---
-/**
- * FaqSection — Premium FAQ accordion with schema markup
- * Renders FAQPage schema for AEO/rich results
- */
-import { siteConfig, type Locale } from "@/site.config";
+import Icon from "@/components/Icon.astro";
+import { faqSchema } from "@/lib/seo";
+
 interface FaqItem { q: string; a: string; }
 interface LegacyFaqItem { question: string; answer: string; }
 interface Props {
   items?: FaqItem[];
   faqs?: LegacyFaqItem[] | FaqItem[];
-  title?: string;
+  title: string;
+  lead?: string;
+  group?: string;
+  emitSchema?: boolean;
+  tone?: "plain" | "sunk";
   eyebrow?: string;
   locale?: string;
-  /** Set false when the page already emits its own FAQPage schema */
-  emitSchema?: boolean;
 }
-const { items: itemsProp, faqs: faqsProp, title = "Frequently Asked Questions", eyebrow = "FAQ", locale = "en", emitSchema = true } = Astro.props;
-// Support both {q,a} and {question,answer} formats
-const items: FaqItem[] = itemsProp
-  ? itemsProp
-  : (faqsProp ?? []).map((f: any) => f.q ? f : { q: f.question, a: f.answer });
-
-// FAQPage schema generated from the exact visible items so markup and
-// structured data can never drift apart.
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: items.map((item) => ({
-    "@type": "Question",
-    name: item.q,
-    acceptedAnswer: { "@type": "Answer", text: item.a }
-  }))
-};
+const { items: itemsProp, faqs: faqsProp, title, lead, group = "faq", emitSchema = true, tone = "plain" } = Astro.props;
+const items: FaqItem[] = itemsProp ?? (faqsProp ?? []).map((f: any) => (f.q ? f : { q: f.question, a: f.answer }));
+const jsonLd = { "@context": "https://schema.org", ...faqSchema(items.map((item) => ({ question: item.q, answer: item.a }))) };
+const headingId = `${group}-heading`;
 ---
-{emitSchema && items.length > 0 && (
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+{items.length > 0 && (
+  <section class:list={["section", "faq", tone === "sunk" && "section-light"]} aria-labelledby={headingId}>
+    {emitSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <div class="container faq-layout">
+      <div class="faq-head">
+        <h2 id={headingId}>{title}</h2>
+        {lead && <p>{lead}</p>}
+        <slot name="aside" />
+      </div>
+      <div class="faq-list">
+        {items.map((item, i) => (
+          <details name={group} data-faq open={i === 0}>
+            <summary>
+              <span>{item.q}</span>
+              <Icon name="plus" size={20} class="faq-plus" />
+            </summary>
+            <div class="faq-answer"><p>{item.a}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
 )}
-<section class="faq-section section" aria-labelledby="faq-heading">
-  <div class="container">
-    <div class="section-header center">
-      <p class="eyebrow">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        {eyebrow}
-      </p>
-      <h2 id="faq-heading">{title}</h2>
-    </div>
-    <div class="faq-list" role="list">
-      {items.map((item, i) => (
-        <div class="faq-item" role="listitem">
-          <button
-            class="faq-question"
-            type="button"
-            aria-expanded="false"
-            aria-controls={`faq-answer-${i}`}
-            id={`faq-btn-${i}`}
-          >
-            <span>{item.q}</span>
-            <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div
-            class="faq-answer"
-            id={`faq-answer-${i}`}
-            role="region"
-            aria-labelledby={`faq-btn-${i}`}
-            hidden
-          >
-            <p>{item.a}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
+
 <style>
-  .faq-section { background: var(--color-surface, #f8fafc); }
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+  .faq-head {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+  .faq-head p {
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
   .faq-list {
-    max-width: 800px;
-    margin: clamp(28px, 4vw, 48px) auto 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    border-top: 1px solid var(--line-strong);
   }
-  .faq-item {
-    background: white;
-    border: 1px solid var(--color-border, #e2e8f0);
-    border-radius: var(--radius-xl, 16px);
-    overflow: hidden;
-    transition: box-shadow 0.2s;
+  details {
+    border-bottom: 1px solid var(--line);
   }
-  .faq-item.is-open { box-shadow: var(--shadow-card); border-color: var(--brand-accent); }
-  .faq-question {
-    width: 100%;
+  summary {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
-    padding: 18px 22px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-align: left;
+    gap: 1.5rem;
+    padding-block: 1.25rem;
     font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--brand-primary);
-    line-height: 1.4;
-    transition: color 0.15s;
+    font-size: var(--text-lg);
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
   }
-  .faq-question:hover { color: var(--brand-accent-dark, #d97706); }
-  .faq-question:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: -2px; border-radius: var(--radius-xl, 16px); }
-  .faq-icon { flex-shrink: 0; color: #94a3b8; transition: transform 0.25s ease, color 0.15s; }
-  .faq-item.is-open .faq-icon { transform: rotate(180deg); color: var(--brand-accent-dark, #d97706); }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--link);
+  }
+  summary :global(.faq-plus) {
+    flex: none;
+    margin-top: 0.15rem;
+    transition: transform var(--transition-base);
+  }
+  details[open] summary :global(.faq-plus) {
+    transform: rotate(45deg);
+  }
   .faq-answer {
-    padding: 0 22px;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding-bottom: 1.5rem;
+    max-width: 62ch;
   }
-  .faq-answer:not([hidden]) {
-    max-height: 600px;
-    padding: 0 22px 18px;
-  }
-  .faq-answer[hidden] { display: block !important; }
-  .faq-answer p { font-size: 0.9375rem; color: #475569; line-height: 1.7; margin: 0; }
-</style>
-<script is:inline>
-(function() {
-  document.querySelectorAll(".faq-question").forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      var item   = btn.closest(".faq-item");
-      var answer = document.getElementById(btn.getAttribute("aria-controls"));
-      var isOpen = item.classList.contains("is-open");
-      // Close all
-      document.querySelectorAll(".faq-item.is-open").forEach(function(openItem) {
-        openItem.classList.remove("is-open");
-        var q = openItem.querySelector(".faq-question");
-        var a = openItem.querySelector(".faq-answer");
-        if (q) q.setAttribute("aria-expanded", "false");
-        if (a) a.hidden = true;
-      });
-      // Open clicked (if it was closed)
-      if (!isOpen) {
-        item.classList.add("is-open");
-        btn.setAttribute("aria-expanded", "true");
-        if (answer) answer.hidden = false;
-        if (window.gtag) window.gtag("event", "faq_expand", { question: btn.querySelector("span").textContent });
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      details {
+        interpolate-size: allow-keywords;
       }
-    });
-  });
-})();
-</script>
+      details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size var(--transition-base), content-visibility var(--transition-base) allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+  @media (max-width: 56rem) {
+    .faq-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .faq-head {
+      position: static;
+    }
+  }
+</style>

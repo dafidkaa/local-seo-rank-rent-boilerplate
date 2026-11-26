@@ -1,43 +1,60 @@
-import { siteConfig, allServices } from "@/site.config";
+import { siteConfig } from "@/site.config";
+import { blogPostPath, localizedPath, locationPath, servicePath, servicesHubPath, serviceAreaPath, t } from "@/lib/routes";
+import { absoluteUrl, siteUrl } from "@/lib/site";
+import { hoursText, townNames } from "@/lib/content";
+import { postsFor } from "@/lib/blog";
 
-export function GET() {
+export async function GET() {
+  const locale = siteConfig.defaultLocale;
   const b = siteConfig.business;
-  const loc = siteConfig.defaultLocale;
+  const abs = (path: string) => absoluteUrl(path);
+  const posts = await postsFor(locale);
+  const address = [b.streetAddress, b.postalCode, b.city, b.regionCode || b.region, b.country].filter(Boolean).join(", ");
 
-  const coreServices = allServices
-    .slice(0, 4)
-    .map((s) => `- **${s.title[loc]}:** ${s.short[loc]}`)
-    .join("\n");
+  const lines = [
+    `# ${b.name}`,
+    "",
+    `> ${t(b.description, locale)}`,
+    "",
+    `- Business type: ${b.primaryGbpCategory}`,
+    `- Location: ${address}`,
+    `- Service area: ${townNames().join(", ")}`,
+    b.phone ? `- Phone: ${b.phone}` : "",
+    b.email ? `- Email: ${b.email}` : "",
+    `- Opening hours: ${hoursText(locale)}${b.emergencyService ? "; emergency calls answered at any hour" : ""}`,
+    b.foundedYear ? `- Founded: ${b.foundedYear}` : "",
+    b.licenseNumber ? `- Licence: ${b.licenseNumber}` : "",
+    "",
+    `Every page is also available as Markdown: add \`.md\` to the page path (for example ${siteUrl}/${locale}/contact.md), or request the page with \`Accept: text/markdown\`.`,
+    "",
+    "## Services",
+    "",
+    ...[...siteConfig.mainServices, ...siteConfig.secondaryCategories].map(
+      (service) => `- [${t(service.title, locale)}](${abs(servicePath(locale, service))}): ${t(service.short, locale)}`
+    ),
+    `- [All services](${abs(servicesHubPath(locale))})`,
+    "",
+    "## Service area",
+    "",
+    ...siteConfig.locations.map((location) => `- [${location.name}](${abs(locationPath(locale, location.id))}): ${location.detail}`),
+    `- [Full service area](${abs(serviceAreaPath(locale))})`,
+    "",
+    "## Company",
+    "",
+    `- [About](${abs(localizedPath(locale, "about"))}): who runs the business and how it works`,
+    `- [Questions and answers](${abs(localizedPath(locale, "faq"))}): booking, prices, service area`,
+    `- [Contact](${abs(localizedPath(locale, "contact"))}): phone, email, opening hours and the estimate request form`,
+    "",
+    ...(posts.length
+      ? ["## Guides", "", ...posts.slice(0, 20).map((post) => `- [${post.data.title}](${abs(blogPostPath(locale, post.key))}): ${post.data.description}`), ""]
+      : []),
+    "## Optional",
+    "",
+    `- [Full site as Markdown](${siteUrl}/llms-full.txt)`,
+    `- [Sitemap](${siteUrl}/sitemap.xml)`,
+    ...siteConfig.locales.filter((l) => l.code !== locale).map((l) => `- [${l.label} version](${abs(localizedPath(l.code))})`),
+    ""
+  ].filter((line, i, all) => !(line === "" && all[i - 1] === ""));
 
-  const serviceAreas = siteConfig.locations
-    .map((l) => l.name)
-    .join(", ");
-
-  const body = `# ${b.name}
-
-> ${b.description[loc]}
-
-This website is a premium digital asset optimized for local search, answer engines (AEO), and generative AI search systems (GEO). It serves as a comprehensive resource for ${b.primaryService[loc].toLowerCase()} needs in ${b.city} and surrounding areas.
-
-## Contact Information
-- **Phone:** ${b.phone}
-- **Email:** ${b.email}
-- **Address:** ${b.address}
-- **Hours:** ${Object.entries(b.hours).map(([d, h]) => `${d}: ${h}`).join(" | ")}
-
-## Core Services
-${coreServices}
-
-## Service Areas
-${serviceAreas}
-
-## Key Resources
-- **Homepage:** ${siteConfig.siteUrl}/${loc}/
-- **Sitemap:** ${siteConfig.siteUrl}/sitemap-index.xml
-- **Full AI-Readable Guide:** ${siteConfig.siteUrl}/llms-full.txt
-`;
-
-  return new Response(body, {
-    headers: { "Content-Type": "text/plain; charset=utf-8" }
-  });
+  return new Response(lines.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

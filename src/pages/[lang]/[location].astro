@@ -1,557 +1,166 @@
 ---
-/**
- * [location].astro — Location Page Template
- * ============================================
- * Generates one page per service area location.
- * URL pattern: /en/plumbing-in-austin/ (keyword-rich: service + connector + city)
- * Target: 1,200–1,500 words of structured, locally-authoritative content
- *
- * SEO Strategy:
- *   H1: [Service] in [City], [Region]               ← primary keyword
- *   H2: [Service] Services in [City] / About [City] ← secondary keywords
- *   H3: Individual service names + city              ← long-tail keyword coverage
- *   Body: Local knowledge, landmarks, property context ← E-E-A-T local authority
- */
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Hero from "../../components/Hero.astro";
-import ProcessSection from "../../components/ProcessSection.astro";
-import ReviewsSection from "../../components/ReviewsSection.astro";
-import FaqSection from "../../components/FaqSection.astro";
-import FinalCta from "../../components/FinalCta.astro";
-import ServiceCard from "../../components/ServiceCard.astro";
-import { siteConfig, allServices } from "../../site.config";
-import { t, locationSlug, locationPath, servicePath, localePathsFor } from "../../lib/routes";
-import { seo, localBusinessSchema, breadcrumbSchema } from "../../lib/seo";
-import { blocks, ui } from "../../i18n";
-import ShortAnswer from "../../components/ShortAnswer.astro";
-import StatsBar from "../../components/StatsBar.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/Hero.astro";
+import LinkGrid from "@/components/LinkGrid.astro";
+import ProcessSection from "@/components/ProcessSection.astro";
+import FaqSection from "@/components/FaqSection.astro";
+import FinalCta from "@/components/FinalCta.astro";
+import MapEmbed from "@/components/MapEmbed.astro";
+import { siteConfig, type LocationItem } from "@/site.config";
+import { localePathsFor, localizedPath, locationPath, locationSlug, servicePath, serviceAreaPath, t } from "@/lib/routes";
+import { breadcrumbSchema, buildCanonical, ids, seo, webPageSchema } from "@/lib/seo";
+import { baseVars, listFormat } from "@/lib/content";
+import { blocks, ui } from "@/i18n";
 
-export async function getStaticPaths() {
-  const paths: { params: { lang: string; location: string }; props: any }[] = [];
-  for (const locale of siteConfig.locales) {
-    for (const loc of siteConfig.locations) {
-      paths.push({
-        params: { lang: locale.code, location: locationSlug(locale.code, loc.id) },
-        props: { locale: locale.code, location: loc },
-      });
-    }
-  }
-  return paths;
+export function getStaticPaths() {
+  return siteConfig.locales.flatMap((locale) =>
+    siteConfig.locations.map((location) => ({
+      params: { lang: locale.code, location: locationSlug(locale.code, location.id) },
+      props: { locale: locale.code as string, location: location as LocationItem }
+    }))
+  );
 }
 
 const { locale, location } = Astro.props;
-
-const businessName   = siteConfig.business.name;
-const city           = siteConfig.business.city;
-const primaryService = t(siteConfig.business.primaryService, locale);
-const phone          = siteConfig.business.phone;
-const founded        = siteConfig.business.foundedYear;
-const area           = siteConfig.business.serviceArea;
-
-const locationName   = location.name;
-const locationRegion = location.region;
-const locSlug        = locationSlug(locale, location.id);
-const pageUrl        = `/${locale}/${locSlug}/`;
-
-// All body copy comes from the locale files (blocks.locationPage.*)
+const base = baseVars(locale);
+const others = siteConfig.locations.filter((l) => l.id !== location.id);
 const vars = {
-  business: businessName,
-  service: primaryService,
-  serviceLower: primaryService.toLowerCase(),
-  city, area, founded, phone,
-  location: locationName,
-  region: locationRegion
+  ...base,
+  location: location.name,
+  region: location.region,
+  detail: location.detail,
+  towns: listFormat(others.map((l) => l.name), locale),
+  services: listFormat(siteConfig.mainServices.map((s) => t(s.title, locale)), locale)
 };
-const B = (key: string) => blocks(`blocks.locationPage.${key}`, locale, vars);
-const whyItems: Array<{ title: string; desc: string }> = B("why.items");
-const statsBarItems = [
-  { value: siteConfig.stats.yearsInBusiness, label: ui("blocks.statsBar.years", locale) },
-  { value: siteConfig.stats.jobsCompleted,   label: ui("blocks.statsBar.jobs", locale) },
-  { value: siteConfig.stats.averageRating,   label: ui("blocks.statsBar.rating", locale) },
-  { value: siteConfig.stats.satisfactionRate, label: ui("blocks.statsBar.satisfaction", locale) },
-];
+const P = (key: string) => ui(`pages.location.${key}`, locale, vars);
+const path = locationPath(locale, location.id);
+const image = location.image ?? siteConfig.brand.images.work;
 
-// Local knowledge and attractions (from site.config.ts)
-const knowledge   = location.knowledge  ?? `${locationName} is a community in ${locationRegion} served by ${businessName}.`;
-const attractions = location.attractions ?? [];
-const mapQuery    = location.mapEmbedQuery ?? `${locationName}, ${locationRegion}`;
-const mapEmbedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=m&z=12&ie=UTF8&iwloc=&output=embed`;
-
-// Breadcrumbs
 const crumbs = [
-  { name: "Home",         url: `/${locale}/` },
-  { name: "Service Areas", url: `/${locale}/service-area/` },
-  { name: locationName,   url: pageUrl },
+  { name: ui("pages.common.home", locale), url: localizedPath(locale) },
+  { name: ui("nav.locations", locale), url: serviceAreaPath(locale) },
+  { name: location.name, url: path }
 ];
 
-// FAQs from the locale content blocks
-const faqs: Array<{ q: string; a: string }> = B("faqs");
-
-// Schema
-// FAQPage schema is emitted by FaqSection from its visible items.
-const schemas = [
-  localBusinessSchema(locale),
-  breadcrumbSchema(crumbs),
-];
+const q = (key: string) => blocks<{ q: string; a: string }>(`pages.location.${key}`, locale, vars);
+const hoursFaq = q("faqHours");
+if (siteConfig.business.emergencyService) hoursFaq.a = `${hoursFaq.a} ${P("faqHoursEmergency")}`;
+const faqs = [q("faqServe"), hoursFaq, q("faqServices")];
 
 const meta = seo({
-  title:       `${primaryService} in ${locationName} | ${businessName}`,
-  description: `Need ${primaryService.toLowerCase()} in ${locationName}? ${businessName} provides licensed, professional ${primaryService.toLowerCase()} with free estimates and same-day service in ${locationName}, ${locationRegion}. Call now.`,
   locale,
-  path:        pageUrl,
+  path,
   localePaths: localePathsFor((l) => locationPath(l, location.id)),
-  schema:      schemas,
+  title: P("title"),
+  description: P("description"),
+  image
 });
+meta.schema = [
+  {
+    ...webPageSchema(locale, meta.title, meta.canonical, meta.description),
+    about: { "@id": ids.business },
+    spatialCoverage: {
+      "@type": "City",
+      name: location.name,
+      ...(location.geo ? { geo: { "@type": "GeoCoordinates", latitude: location.geo.lat, longitude: location.geo.lng } } : {})
+    }
+  },
+  breadcrumbSchema(crumbs.map((c) => ({ name: c.name, url: buildCanonical(locale, c.url) })))
+];
 
-// Hero image — use location image or fallback to brand hero
-const heroImage = location.image ?? (siteConfig.brand as any).images?.hero1 ?? "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1920&q=80";
-const aboutImg  = (siteConfig.brand as any).images?.about ?? "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80";
+const steps = blocks<Array<{ title: string; body: string }>>("process.steps", locale, vars).map((s) => ({ title: s.title, text: s.body }));
+const mapQuery = location.mapEmbedQuery ?? `${location.name}, ${location.region}`;
 ---
 
 <BaseLayout seo={meta}>
+  <Hero title={P("h1")} text={location.detail} image={image} locale={locale} breadcrumbs={crumbs} />
 
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       1. HERO — H1: [Service] in [City], [Region]
-       Primary keyword in H1, location in subtitle for geo-relevance
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <Hero
-    title={`${primaryService} in ${locationName}`}
-    text={B("heroText")}
-    image={heroImage}
-    imageAlt={`${primaryService} in ${locationName}, ${locationRegion} — ${businessName}`}
-    locale={locale}
-    breadcrumbs={crumbs}
-  />
-
-  <!-- AEO: direct local answer ("Do you serve {location}?") -->
-  <ShortAnswer label={B("shortAnswer.label")} text={B("shortAnswer.text")} />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       2. INTRO + LOCAL KNOWLEDGE (~250 words)
-       H2 with location keyword, body copy establishes local authority
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-light" aria-labelledby="intro-heading">
-    <div class="container loc-intro">
-      <div class="loc-intro-copy">
-        <p class="eyebrow">{primaryService} in {locationName}</p>
-        <h2 id="intro-heading">{B("intro.heading")}</h2>
-        <p>{B("intro.p1")}</p>
-        <p>
-          {knowledge}
-        </p>
-        <p>{B("intro.p3")}</p>
-        {attractions.length > 0 && (
-          <p class="loc-landmarks">
-            <strong>{B("intro.landmarksLabel")}</strong>{" "}
-            {attractions.join(" · ")}
-          </p>
-        )}
-        <div class="intro-actions">
-          <button class="btn btn-primary" data-open-form-popup aria-haspopup="dialog">
-            {B("intro.ctaPrimary")}
-          </button>
-          <a href={`tel:${phone}`} class="btn btn-outline">{ui("blocks.common.callPhone", locale, { phone })}</a>
-        </div>
-      </div>
-      <div class="loc-intro-image img-premium">
-        <img
-          src={heroImage}
-          alt={`${primaryService} service in ${locationName} — ${businessName}`}
-          width="600" height="400"
-          loading="lazy" decoding="async"
-          class="intro-img"
-        />
-      </div>
-    </div>
-  </section>
-
-  <!-- Animated trust stats -->
-  <StatsBar stats={statsBarItems} />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       3. SERVICES IN LOCATION GRID (~300 words)
-       H2 with service + location keyword, H3 per service = long-tail coverage
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section" aria-labelledby="services-heading">
-    <div class="container">
-      <p class="eyebrow">{B("services.eyebrow")}</p>
-      <h2 id="services-heading">{B("services.heading")}</h2>
-      <p class="section-lead">{B("services.lead")}</p>
-      <div class="loc-services-grid">
-        {allServices.map((service: any) => (
-          <a href={servicePath(locale, service)} class="loc-service-card">
-            <h3 class="loc-service-title">{t(service.title, locale)} in {locationName}</h3>
-            <p class="loc-service-desc">{t(service.short, locale)}</p>
-            {service.children && service.children.length > 0 && (
-              <ul class="loc-service-children">
-                {service.children.slice(0, 3).map((child: any) => (
-                  <li>
-                    <span class="loc-child-link">
-                      {t(child.title, locale)} in {locationName}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <span class="loc-service-cta" aria-hidden="true">{ui("blocks.common.learnMore", locale)}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       4. WHY CHOOSE US FOR THIS LOCATION (~200 words)
-       H2 with brand + location keyword
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-charcoal" aria-labelledby="why-heading">
-    <div class="container">
-      <p class="eyebrow" style="color:var(--brand-accent)">{B("why.eyebrow")}</p>
-      <h2 id="why-heading" style="color:#fff">{B("why.heading")}</h2>
-      <p class="section-lead" style="color:rgba(255,255,255,.75)">{B("why.lead")}</p>
-      <div class="why-grid">
-        {whyItems.map((item) => (
-          <div class="why-item">
-            <h3>{item.title}</h3>
-            <p>{item.desc}</p>
+  <section class="section">
+    <div class="container location-body">
+      <div class="location-copy">
+        <h2>{P("local")}</h2>
+        {location.knowledge && <p class="lead">{location.knowledge}</p>}
+        {location.attractions && location.attractions.length > 0 && (
+          <div class="location-landmarks">
+            <h3>{P("landmarks")}</h3>
+            <ul>
+              {location.attractions.map((place) => <li>{place}</li>)}
+            </ul>
           </div>
-        ))}
+        )}
       </div>
+      <MapEmbed query={mapQuery} title={P("map")} />
     </div>
   </section>
 
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       5. PROCESS SECTION
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <ProcessSection
-    title={B("process.title")}
-    subtitle={B("process.subtitle")}
-    steps={B("process.steps")}
-  />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       6. GOOGLE MAPS EMBED — Service area visualization
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-light" aria-labelledby="map-heading">
-    <div class="container">
-      <p class="eyebrow">{B("map.eyebrow")}</p>
-      <h2 id="map-heading">{B("map.heading")}</h2>
-      <p class="section-lead">{B("map.lead")}</p>
-      <div class="map-wrap">
-        <iframe
-          src={mapEmbedSrc}
-          title={`${primaryService} service area map — ${locationName}, ${locationRegion}`}
-          width="100%"
-          height="420"
-          style="border:0; border-radius: var(--radius-lg); display: block;"
-          allowfullscreen
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          aria-label={`Map showing ${locationName}, ${locationRegion} — ${businessName} service area`}
-        ></iframe>
-      </div>
-      <div class="area-tags" style="margin-top:2rem">
-        {siteConfig.locations.filter((l: any) => l.id !== location.id).map((loc: any) => (
-          <a href={`/${locale}/${locationSlug(locale, loc.id)}/`} class="area-tag">
-            {primaryService} in {loc.name}
-          </a>
-        ))}
-      </div>
+  <section class="section section-light">
+    <div class="container location-services">
+      <h2>{P("services")}</h2>
+      <LinkGrid
+        columns={2}
+        items={[...siteConfig.mainServices, ...siteConfig.secondaryCategories].map((service) => ({
+          label: t(service.title, locale),
+          note: t(service.short, locale),
+          href: servicePath(locale, service)
+        }))}
+      />
     </div>
   </section>
 
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       7. ABOUT / TRUST SECTION (~150 words)
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section" aria-labelledby="about-heading">
-    <div class="container about-split">
-      <div class="about-copy">
-        <p class="eyebrow">{B("about.eyebrow")}</p>
-        <h2 id="about-heading">{B("about.heading")}</h2>
-        <p>{B("about.p1")}</p>
-        <p>{B("about.p2")}</p>
-        <p>{B("about.p3")}</p>
-      </div>
-      <div class="about-image-wrap img-premium">
-        <img
-          src={aboutImg}
-          alt={`${businessName} — trusted ${primaryService.toLowerCase()} professionals in ${locationName}`}
-          width="600" height="400"
-          loading="lazy" decoding="async"
-          class="about-img"
-        />
-      </div>
+  <ProcessSection title={P("process")} steps={steps} />
+
+  <FaqSection title={P("faq")} items={faqs} group="location-faq" />
+
+  <section class="section section-light">
+    <div class="container location-services">
+      <h2>{P("nearby")}</h2>
+      <LinkGrid columns={4} items={others.map((l) => ({ label: l.name, href: locationPath(locale, l.id) }))} />
     </div>
   </section>
 
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       8. REVIEWS
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <ReviewsSection locale={locale as string} />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       9. FAQ — AEO/GEO optimised with location + service keywords
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <FaqSection
-    title={B("faqTitle")}
-    items={faqs}
-  />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       10. CTA STRIP
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="cta-strip">
-    <div class="container cta-strip-inner">
-      <div class="cta-strip-text">
-        <h2>{B("ctaStrip.heading")}</h2>
-        <p>{B("ctaStrip.sub")}</p>
-      </div>
-      <div class="cta-strip-actions">
-        <button class="btn btn-primary" data-open-form-popup aria-haspopup="dialog" aria-label={ui("blocks.common.requestEstimate", locale)}>
-          {ui("blocks.common.requestEstimate", locale)}
-        </button>
-        <a href={`tel:${phone}`} class="btn btn-outline-light">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.5 19.79 19.79 0 0 1 1.61 4.93 2 2 0 0 1 3.6 2.73h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 10.09a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 17.5z"/></svg>
-          {phone}
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       11. FINAL CTA FORM
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <FinalCta
-    locale={locale}
-    title={B("finalCta.title")}
-    text={B("finalCta.text")}
-  />
-
+  <FinalCta locale={locale} city={location.name} />
 </BaseLayout>
 
 <style>
-  /* ── Location intro split ────────────────────────────────────────────────── */
-  .loc-intro {
+  .location-body {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(40px, 6vw, 80px);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    align-items: start;
   }
-  .loc-intro-copy h2 { margin-bottom: 20px; }
-  .loc-intro-copy p {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--color-text-muted);
-    margin-bottom: 16px;
-  }
-  .loc-landmarks {
-    background: var(--brand-accent-light, #fef3c7);
-    border-left: 3px solid var(--brand-accent);
-    padding: 12px 16px;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    font-size: 0.9rem;
-    color: var(--color-text);
-  }
-  .intro-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-  .intro-img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3/2;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hover);
-    display: block;
-  }
-  @media (max-width: 768px) {
-    .loc-intro { grid-template-columns: 1fr; }
-    .loc-intro-image { order: -1; }
-  }
-
-  /* ── Services grid ───────────────────────────────────────────────────────── */
-  .loc-services-grid {
+  .location-copy {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.25rem;
-    margin-top: clamp(32px, 5vw, 48px);
+    gap: 1.5rem;
   }
-  .loc-service-card {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-card);
-    padding: clamp(20px, 3vw, 28px);
-    transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease;
+  .lead {
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--ink);
   }
-  .loc-service-card:hover {
-    box-shadow: var(--shadow-hover);
-    border-color: var(--brand-accent);
-    transform: translateY(-2px);
-  }
-  /* .loc-service-card-inner removed — padding now on .loc-service-card directly */
-  .loc-service-title {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-heading);
-    margin: 0 0 10px;
-  }
-  .loc-service-desc {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-    line-height: 1.65;
-    margin: 0 0 14px;
-  }
-  .loc-service-children {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 14px;
-    border-top: 1px solid var(--color-border);
-    padding-top: 12px;
-  }
-  .loc-service-children li { margin-bottom: 6px; }
-  .loc-child-link {
-    font-size: 0.8125rem;
-    color: var(--brand-primary);
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .loc-child-link:hover { color: var(--brand-accent); text-decoration: underline; }
-  .loc-service-cta {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--brand-accent);
-    margin-top: auto;
-    padding-top: 12px;
-    display: block;
-  }
-
-  /* ── Why grid ────────────────────────────────────────────────────────────── */
-  .why-grid {
+  .location-landmarks {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: clamp(24px, 4vw, 40px);
-    margin-top: clamp(32px, 5vw, 48px);
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-strong);
   }
-  .why-item h3 {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    color: #fff;
-    margin: 0 0 10px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--brand-accent);
+  .location-landmarks h3 {
+    font-size: var(--text-lg);
   }
-  .why-item p {
-    font-size: 0.9rem;
-    color: rgba(255,255,255,.7);
-    line-height: 1.75;
-    margin: 0;
-  }
-  @media (max-width: 640px) {
-    .why-grid { grid-template-columns: 1fr; }
-  }
-
-  /* ── Map ─────────────────────────────────────────────────────────────────── */
-  .map-wrap {
-    margin-top: clamp(24px, 4vw, 36px);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow-hover);
-  }
-
-  /* ── Area tags ───────────────────────────────────────────────────────────── */
-  .area-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .area-tag {
-    display: inline-block;
-    padding: 8px 16px;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: 100px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-text);
-    text-decoration: none;
-    transition: background .2s, border-color .2s, color .2s;
-  }
-  .area-tag:hover {
-    background: var(--brand-accent);
-    border-color: var(--brand-accent);
-    color: #fff;
-  }
-
-  /* ── About split ─────────────────────────────────────────────────────────── */
-  .about-split {
+  .location-landmarks ul {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(40px, 6vw, 80px);
-    align-items: center;
+    gap: 0.35rem;
+    color: var(--ink-muted);
   }
-  .about-copy h2 { margin-bottom: 20px; }
-  .about-copy p {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--color-text-muted);
-    margin-bottom: 16px;
+  .location-services {
+    display: grid;
+    gap: 1.75rem;
   }
-  .about-img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3/2;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hover);
-    display: block;
+  .location-services h2 {
+    font-size: var(--text-2xl);
   }
-  @media (max-width: 768px) {
-    .about-split { grid-template-columns: 1fr; }
-    .about-image-wrap { order: -1; }
-  }
-
-  /* ── CTA strip ───────────────────────────────────────────────────────────── */
-  .cta-strip {
-    position: relative;
-    overflow: hidden;
-    background:
-      radial-gradient(700px 320px at 8% 120%, var(--accent-glow), transparent 60%),
-      var(--gradient-primary);
-    padding: 3.5rem 0;
-  }
-  .cta-strip-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-  .cta-strip-text h2 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); font-weight: 800; color: white; margin: 0 0 0.5rem; }
-  .cta-strip-text p { color: rgba(255,255,255,0.75); margin: 0; font-size: 0.9375rem; }
-  .cta-strip-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .btn-outline-light {
-    border: 2px solid rgba(255,255,255,0.5);
-    color: white;
-    background: transparent;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: var(--radius-sm);
-    font-weight: 600;
-    text-decoration: none;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .btn-outline-light:hover { border-color: white; background: rgba(255,255,255,0.12); color: white; }
-  @media (max-width: 640px) {
-    .cta-strip-inner { flex-direction: column; text-align: center; }
-    .cta-strip-actions { justify-content: center; }
-  }
-
-  /* ── Section lead ────────────────────────────────────────────────────────── */
-  .section-lead {
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
-    color: var(--color-text-muted);
-    max-width: 680px;
-    line-height: 1.7;
-    margin-top: 12px;
+  @media (max-width: 56rem) {
+    .location-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

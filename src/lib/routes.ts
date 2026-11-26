@@ -1,4 +1,4 @@
-import { allServices, siteConfig, type Locale, type ServiceItem } from "@/site.config";
+import { allServices, siteConfig, type ServiceItem } from "@/site.config";
 
 export const t = (value: Record<string, string>, locale: string) => value[locale] ?? value[siteConfig.defaultLocale];
 
@@ -66,6 +66,12 @@ export const localePathsFor = (build: (locale: string) => string): Record<string
   Object.fromEntries(siteConfig.locales.map((l) => [l.code, build(l.code)]));
 
 export const dateLocale = (locale: string): string => {
-  const map: Record<string, string> = { en: "en-US", hr: "hr-HR" };
-  return map[locale as string] ?? "en-US";
+  const cfg = getLocaleConfig(locale) as { code: string; htmlLang?: string };
+  return cfg.htmlLang ?? cfg.code;
 };
+
+export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
+
+export const servicesHubPath = (locale: string) => localizedPath(locale, "services");
+
+export const serviceAreaPath = (locale: string) => localizedPath(locale, "service-area");

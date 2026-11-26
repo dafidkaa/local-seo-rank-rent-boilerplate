@@ -1,0 +1,23 @@
+{
+  "key": "{\"families\":[\"Archivo\",\"Public Sans\"],\"subsets\":[\"latin\",\"latin-ext\"],\"v\":3}",
+  "families": [
+    {
+      "family": "Archivo",
+      "fallback": "system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif"
+    },
+    {
+      "family": "Public Sans",
+      "fallback": "system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif"
+    }
+  ],
+  "preload": [
+    {
+      "family": "Archivo",
+      "href": "/fonts/archivo-latin-400-800.woff2"
+    },
+    {
+      "family": "Public Sans",
+      "href": "/fonts/public-sans-latin-400-800.woff2"
+    }
+  ]
+}

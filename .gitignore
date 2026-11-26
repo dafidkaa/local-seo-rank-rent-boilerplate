@@ -3,5 +3,8 @@ dist
 .astro
 .DS_Store
 .env
-
+.env.*
 .claude
+.taste-skill
+.wrangler
+.netlify

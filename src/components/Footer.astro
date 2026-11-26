@@ -1,318 +1,232 @@
 ---
-/**
- * Footer — 4-column premium footer
- * Brand | Services | Locations | Contact + Hours
- */
-import { siteConfig, type Locale } from "@/site.config";
-import { localizedPath, servicePath, locationPath, t } from "@/lib/routes";
+import Icon from "@/components/Icon.astro";
+import { siteConfig } from "@/site.config";
+import { localizedPath, locationPath, servicePath, servicesHubPath, serviceAreaPath, telHref, t } from "@/lib/routes";
+import { hoursRows } from "@/lib/hours";
 import { ui } from "@/i18n";
 
-interface Props { locale: string; }
+interface Props {
+  locale: string;
+}
 const { locale } = Astro.props;
-
+const business = siteConfig.business;
 const year = new Date().getFullYear();
-const logoWords = siteConfig.brand.logoText.split(" ");
-const accentWord = siteConfig.brand.logoAccent;
+const hours = hoursRows(locale, ui("hours.closed", locale));
+const addressLine = [business.streetAddress, [business.postalCode, business.city].filter(Boolean).join(" "), business.regionCode || business.region]
+  .filter(Boolean)
+  .join(", ");
+const company = [
+  { label: ui("nav.about", locale), href: localizedPath(locale, "about") },
+  { label: ui("nav.blog", locale), href: localizedPath(locale, "blog") },
+  { label: ui("nav.faq", locale), href: localizedPath(locale, "faq") },
+  { label: ui("nav.contact", locale), href: localizedPath(locale, "contact") }
+];
+const legal = [
+  { label: ui("footer.links.privacy", locale), href: localizedPath(locale, "privacy-policy") },
+  { label: ui("footer.links.terms", locale), href: localizedPath(locale, "terms-and-conditions") },
+  { label: ui("footer.links.disclaimer", locale), href: localizedPath(locale, "legal/disclaimer") }
+];
 ---
 
-<footer class="site-footer" role="contentinfo">
-  <div class="footer-main">
-    <div class="container footer-grid">
+<footer class="site-footer on-band">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href={localizedPath(locale)} class="footer-logo">{siteConfig.brand.logoText}</a>
+      <p>{t(business.description, locale)}</p>
+      <address>
+        <span>{business.legalName || business.name}</span>
+        <span>{addressLine}</span>
+        {business.phone && (
+          <a href={telHref(business.phone)}><Icon name="phone" size={16} />{business.phone}</a>
+        )}
+        {business.email && (
+          <a href={`mailto:${business.email}`}><Icon name="mail" size={16} />{business.email}</a>
+        )}
+      </address>
+    </div>
 
-      <!-- Col 1: Brand -->
-      <div class="footer-brand">
-        <a href={localizedPath(locale)} class="footer-logo" aria-label={`${siteConfig.brand.logoText} — Home`}>
-          <span class="footer-logo-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          </span>
-          <span class="footer-logo-text">
-            {logoWords.map((word) => (
-              word === accentWord
-                ? <span style="color:var(--brand-accent)">{word} </span>
-                : <span>{word} </span>
-            ))}
-          </span>
-        </a>
-        <p class="footer-tagline">
-          {ui("footer.tagline", locale)
-            .replace("{service}", t(siteConfig.business.primaryService, locale))
-            .replace("{city}", siteConfig.business.city)}
-        </p>
-        <!-- Trust badges -->
-        <div class="footer-trust">
-          <span class="footer-trust-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Licensed & Insured
-          </span>
-          <span class="footer-trust-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            Same-Day Service
-          </span>
-        </div>
-      </div>
+    <nav aria-labelledby="footer-services">
+      <h2 id="footer-services">{ui("footer.servicesHeading", locale)}</h2>
+      <ul>
+        {siteConfig.mainServices.map((service) => (
+          <li><a href={servicePath(locale, service)}>{t(service.title, locale)}</a></li>
+        ))}
+        {siteConfig.secondaryCategories.map((service) => (
+          <li><a href={servicePath(locale, service)}>{t(service.title, locale)}</a></li>
+        ))}
+        <li><a href={servicesHubPath(locale)} class="footer-more">{ui("nav.allServices", locale)}</a></li>
+      </ul>
+    </nav>
 
-      <!-- Col 2: Services -->
-      <div class="footer-col">
-        <h3 class="footer-heading">{ui("footer.servicesHeading", locale)}</h3>
-        <ul role="list" class="footer-links">
-          {siteConfig.mainServices.slice(0, 7).map((service) => (
-            <li>
-              <a href={servicePath(locale, service)} class="footer-link">
-                {t(service.title, locale)}
-              </a>
-            </li>
+    <nav aria-labelledby="footer-areas">
+      <h2 id="footer-areas">{ui("footer.areasHeading", locale)}</h2>
+      <ul>
+        {siteConfig.locations.map((location) => (
+          <li><a href={locationPath(locale, location.id)}>{location.name}</a></li>
+        ))}
+        <li><a href={serviceAreaPath(locale)} class="footer-more">{ui("nav.allLocations", locale)}</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-col">
+      <nav aria-labelledby="footer-company">
+        <h2 id="footer-company">{ui("footer.companyHeading", locale)}</h2>
+        <ul>
+          {company.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+        </ul>
+      </nav>
+      <div>
+        <h2>{ui("footer.hours", locale)}</h2>
+        <dl class="footer-hours">
+          {hours.map((row) => (
+            <div><dt>{row.label}</dt><dd>{row.text}</dd></div>
           ))}
-          <li>
-            <a href={localizedPath(locale, "service-area")} class="footer-link footer-link--all">
-              {ui("nav.allServices", locale)} →
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Col 3: Locations -->
-      <div class="footer-col">
-        <h3 class="footer-heading">{ui("footer.areasHeading", locale)}</h3>
-        <ul role="list" class="footer-links">
-          {siteConfig.locations.slice(0, 7).map((location) => (
-            <li>
-              <a href={locationPath(locale, location.id)} class="footer-link">
-                {location.name}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href={localizedPath(locale, "service-area")} class="footer-link footer-link--all">
-              {ui("footer.viewAll", locale) || "View All Areas"} →
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Col 4: Contact + Hours -->
-      <div class="footer-col">
-        <h3 class="footer-heading">{ui("footer.contactHeading", locale)}</h3>
-        <ul role="list" class="footer-contact-list">
-          <li>
-            <a href={`tel:${siteConfig.business.phone}`} class="footer-contact-item">
-              <span class="footer-contact-icon" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-              </span>
-              {siteConfig.business.phone}
-            </a>
-          </li>
-          <li>
-            <a href={`mailto:${siteConfig.business.email}`} class="footer-contact-item">
-              <span class="footer-contact-icon" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              </span>
-              {siteConfig.business.email}
-            </a>
-          </li>
-        </ul>
-
-        <h3 class="footer-heading" style="margin-top:24px">{ui("footer.hours", locale)}</h3>
-        <ul role="list" class="footer-hours">
-          {Object.entries(siteConfig.business.hours).map(([day, hours]) => (
-            <li class="footer-hours-row">
-              <span class="footer-hours-day">{day.slice(0, 3)}</span>
-              <span class="footer-hours-time">{hours}</span>
-            </li>
-          ))}
-        </ul>
+        </dl>
       </div>
     </div>
   </div>
 
-  <!-- Bottom bar -->
-  <div class="footer-bottom">
-    <div class="container footer-bottom-inner">
-      <p class="footer-copy">
-        {ui("footer.copyright", locale)
-          .replace("{year}", String(year))
-          .replace("{name}", siteConfig.business.name)}
-      </p>
-      <nav class="footer-legal-links" aria-label="Legal links">
-        <a href={localizedPath(locale, "privacy-policy")}>{ui("footer.links.privacy", locale)}</a>
-        <a href={localizedPath(locale, "terms-and-conditions")}>{ui("footer.links.terms", locale)}</a>
-        <a href={localizedPath(locale, "legal/disclaimer")}>{ui("footer.links.disclaimer", locale)}</a>
-        <a href="/sitemap.xml">{ui("footer.links.sitemap", locale)}</a>
-        <a href="/robots.txt" class="footer-seo-link">robots.txt</a>
-        <a href="/llms.txt" class="footer-seo-link">llms.txt</a>
-      </nav>
-    </div>
+  <div class="container footer-legal">
+    <p>© {year} {business.legalName || business.name}</p>
+    <ul>
+      {legal.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      <li><a href="/sitemap.xml">{ui("footer.links.sitemap", locale)}</a></li>
+    </ul>
+    {siteConfig.brand.imageCredit && <p class="footer-credit">{siteConfig.brand.imageCredit}</p>}
   </div>
 </footer>
 
 <style>
   .site-footer {
-    background: #0a0f1e;
-    color: rgba(255,255,255,.7);
+    padding-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+    background: var(--brand-secondary);
+    font-size: var(--text-sm);
   }
-
-  .footer-main { padding-block: clamp(56px, 8vw, 88px); }
-
   .footer-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
-    gap: clamp(32px, 5vw, 56px);
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    padding-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
   }
-
-  /* Brand col */
   .footer-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-    text-decoration: none;
-  }
-  .footer-logo-icon {
-    width: 38px;
-    height: 38px;
-    background: var(--brand-primary);
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    flex-shrink: 0;
-  }
-  .footer-logo-text {
     font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 800;
-    color: white;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    font-size: var(--text-xl);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    color: var(--on-band);
   }
-  .footer-tagline {
-    font-size: 0.875rem;
-    color: rgba(255,255,255,.55);
-    line-height: 1.65;
-    margin-bottom: 20px;
-    max-width: 28ch;
+  .footer-brand {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
   }
-  .footer-trust {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .footer-brand p {
+    max-width: 34ch;
   }
-  .footer-trust-badge {
-    display: flex;
+  address {
+    display: grid;
+    gap: 0.5rem;
+    font-style: normal;
+    color: var(--on-band-muted);
+  }
+  address span:first-child {
+    color: var(--on-band);
+    font-weight: 650;
+  }
+  address a {
+    display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: rgba(255,255,255,.65);
-    font-family: var(--font-display);
+    gap: 0.6rem;
+    min-height: 2rem;
+    color: var(--on-band);
+    font-variant-numeric: tabular-nums;
   }
-  .footer-trust-badge svg { color: var(--brand-accent); }
-
-  /* Column headings */
-  .footer-heading {
-    font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,.45);
-    margin-bottom: 16px;
+  h2 {
+    margin-bottom: 1rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    letter-spacing: 0;
+    color: var(--on-band);
   }
-
-  /* Links */
-  .footer-links { display: flex; flex-direction: column; gap: 8px; }
-  .footer-link {
-    font-size: 0.9rem;
-    color: rgba(255,255,255,.65);
-    transition: color var(--transition-fast);
-    line-height: 1.5;
+  nav ul {
+    display: grid;
+    gap: 0.15rem;
   }
-  .footer-link:hover { color: var(--brand-accent); }
-  .footer-link--all {
-    color: var(--brand-accent);
-    font-weight: 600;
-    margin-top: 4px;
-  }
-  .footer-link--all:hover { color: white; }
-
-  /* Contact */
-  .footer-contact-list { display: flex; flex-direction: column; gap: 10px; }
-  .footer-contact-item {
-    display: flex;
+  nav a {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    font-size: 0.875rem;
-    color: rgba(255,255,255,.7);
-    transition: color var(--transition-fast);
+    min-height: 2rem;
+    color: var(--on-band-muted);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
   }
-  .footer-contact-item:hover { color: var(--brand-accent); }
-  .footer-contact-icon {
-    width: 30px;
-    height: 30px;
-    background: rgba(255,255,255,.06);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--brand-accent);
+  nav a:hover,
+  address a:hover,
+  .footer-legal a:hover {
+    color: var(--on-band);
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.25em;
   }
-
-  /* Hours */
-  .footer-hours { display: flex; flex-direction: column; gap: 5px; }
-  .footer-hours-row {
+  .footer-more {
+    color: var(--on-band);
+    font-weight: 650;
+  }
+  .footer-col {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+  }
+  .footer-hours {
+    display: grid;
+    gap: 0.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .footer-hours > div {
     display: flex;
     justify-content: space-between;
-    font-size: 0.8125rem;
-    color: rgba(255,255,255,.55);
+    gap: 1rem;
   }
-  .footer-hours-day { font-weight: 600; color: rgba(255,255,255,.7); }
-  .footer-hours-time { font-variant-numeric: tabular-nums; }
-
-  /* Bottom bar */
-  .footer-bottom {
-    border-top: 1px solid rgba(255,255,255,.07);
-    padding-block: 20px;
+  .footer-hours dt {
+    color: var(--on-band-muted);
   }
-  .footer-bottom-inner {
+  .footer-legal {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--band-line);
+    font-size: var(--text-xs);
+    color: var(--on-band-muted);
   }
-  .footer-copy {
-    font-size: 0.8125rem;
-    color: rgba(255,255,255,.35);
-    max-width: none;
-  }
-  .footer-legal-links {
+  .footer-legal ul {
     display: flex;
-    align-items: center;
-    gap: 20px;
     flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
   }
-  .footer-legal-links a {
-    font-size: 0.8125rem;
-    color: rgba(255,255,255,.35);
-    transition: color var(--transition-fast);
+  .footer-legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
   }
-  .footer-legal-links a:hover { color: rgba(255,255,255,.7); }
-  /* SEO-crawlable but visually minimal — barely visible to users, easily found by crawlers */
-  .footer-seo-link {
-    font-size: 0.6875rem !important;
-    color: rgba(255,255,255,.15) !important;
-    letter-spacing: 0.02em;
+  .footer-credit {
+    margin-left: auto;
   }
-  .footer-seo-link:hover { color: rgba(255,255,255,.45) !important; }
-
-  /* Responsive */
-  @media (max-width: 1024px) {
-    .footer-grid { grid-template-columns: 1fr 1fr; }
-    .footer-brand { grid-column: 1 / -1; }
+  @media (max-width: 64rem) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  @media (max-width: 640px) {
-    .footer-grid { grid-template-columns: 1fr; }
-    .footer-bottom-inner { flex-direction: column; align-items: flex-start; }
+  @media (max-width: 36rem) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .footer-credit {
+      margin-left: 0;
+    }
   }
 </style>

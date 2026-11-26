@@ -1,0 +1,69 @@
+---
+import { Picture } from "astro:assets";
+import { resolveImage } from "@/lib/images";
+
+interface Props {
+  src: string;
+  alt: string;
+  sizes?: string;
+  widths?: number[];
+  priority?: boolean;
+  class?: string;
+  width?: number;
+  height?: number;
+}
+
+const {
+  src,
+  alt,
+  sizes = "(min-width: 80rem) 40rem, (min-width: 48rem) 50vw, 100vw",
+  widths = [480, 800, 1200, 1600],
+  priority = false,
+  class: className,
+  width,
+  height
+} = Astro.props;
+
+const resolved = resolveImage(src);
+const loading = priority ? "eager" : "lazy";
+const fetchpriority = priority ? "high" : undefined;
+const remoteHost = resolved.kind === "remote" ? new URL(resolved.src).hostname : "";
+const optimizable = /(^|\.)unsplash\.com$|(^|\.)wikimedia\.org$/.test(remoteHost);
+---
+{resolved.kind === "local" ? (
+  <Picture
+    src={resolved.image}
+    alt={alt}
+    formats={["avif", "webp"]}
+    widths={[...widths.filter((w) => w < resolved.image.width), resolved.image.width].slice(0, widths.length)}
+    sizes={sizes}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding={priority ? "sync" : "async"}
+    class={className}
+  />
+) : optimizable ? (
+  <Picture
+    src={resolved.src}
+    alt={alt}
+    inferSize
+    formats={["avif", "webp"]}
+    widths={widths}
+    sizes={sizes}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding={priority ? "sync" : "async"}
+    class={className}
+  />
+) : (
+  <img
+    src={resolved.src}
+    alt={alt}
+    width={width ?? 1200}
+    height={height ?? 800}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    class={className}
+  />
+)}

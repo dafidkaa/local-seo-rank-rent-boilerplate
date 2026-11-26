@@ -1,0 +1,62 @@
+---
+import Img from "@/components/Img.astro";
+import { siteConfig } from "@/site.config";
+import { t } from "@/lib/routes";
+
+interface Props {
+  locale: string;
+  title: string;
+  image?: string;
+  imageAlt?: string;
+}
+const { locale, title, image = siteConfig.brand.images.work, imageAlt = "" } = Astro.props;
+const items = siteConfig.commitments.map((item) => ({ title: t(item.title, locale), text: t(item.text, locale) }));
+---
+{items.length > 0 && (
+  <section class="section commitments">
+    <div class="container commitments-layout">
+      <div class="commitments-aside">
+        <h2>{title}</h2>
+        <slot />
+        {image && (
+          <div class="media commitments-media">
+            <Img src={image} alt={imageAlt} sizes="(min-width: 56rem) 40vw, 100vw" />
+          </div>
+        )}
+      </div>
+      <dl class="fact-list">
+        {items.map((item) => (
+          <div>
+            <dt>{item.title}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+)}
+
+<style>
+  .commitments-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    align-items: start;
+  }
+  .commitments-aside {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .commitments-media {
+    aspect-ratio: 4 / 3;
+    margin-top: 0.5rem;
+  }
+  .fact-list {
+    border-top-color: var(--line-strong);
+  }
+  @media (max-width: 56rem) {
+    .commitments-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,988 +1,279 @@
 ---
-/**
- * HOMEPAGE — 1,500-word content density, 12+ sections
- * Follows: PROMPT.md, DESIGN-home-services.md, pasted_content_2.txt, pasted_content_3.txt
- *
- * Sections:
- *  1. HeroSlider (full-height, 3 slides, popup CTA)
- *  2. Trust bar (stats)
- *  3. Problems section (pain points)
- *  4. Welcome / About split (image + copy)
- *  5. Services grid (ServiceCard)
- *  6. Why Choose Us (icon cards + stats)
- *  7. Process section (numbered steps)
- *  8. Image-rich split section (work in progress photo + copy)
- *  9. Service area section (LocationCard grid)
- * 10. Reviews section
- * 11. Blog preview (BlogCard)
- * 12. Final CTA + form
- */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import HeroSlider from "@/components/HeroSlider.astro";
+import Hero from "@/components/Hero.astro";
 import ServiceCard from "@/components/ServiceCard.astro";
+import LinkGrid from "@/components/LinkGrid.astro";
+import Commitments from "@/components/Commitments.astro";
 import ProcessSection from "@/components/ProcessSection.astro";
 import ReviewsSection from "@/components/ReviewsSection.astro";
-import FinalCta from "@/components/FinalCta.astro";
-import LocationCard from "@/components/LocationCard.astro";
-import BlogCard from "@/components/BlogCard.astro";
 import FaqSection from "@/components/FaqSection.astro";
-import { allServices, siteConfig, type Locale } from "@/site.config";
-import { getCollection } from "astro:content";
-import { localizedPath, locationPath, servicePath, t } from "@/lib/routes";
-import { websiteSchema, localBusinessSchema, seo } from "@/lib/seo";
-import { ui } from "@/i18n";
+import FinalCta from "@/components/FinalCta.astro";
+import Img from "@/components/Img.astro";
+import { siteConfig } from "@/site.config";
+import { blogPostPath, dateLocale, localizedPath, locationPath, servicePath, servicesHubPath, serviceAreaPath, subservicePath, t } from "@/lib/routes";
+import { seo, webPageSchema } from "@/lib/seo";
+import { baseVars, facts, localizedFaq } from "@/lib/content";
+import { postsFor } from "@/lib/blog";
+import { blocks, ui } from "@/i18n";
 
 export function getStaticPaths() {
   return siteConfig.locales.map((locale) => ({ params: { lang: locale.code } }));
 }
 
-const locale = Astro.params.lang as Locale;
-const city        = siteConfig.business.city;
-const serviceName = t(siteConfig.business.primaryService, locale);
-const name        = siteConfig.business.name;
-const phone       = siteConfig.business.phone;
-const email       = siteConfig.business.email;
-const year        = siteConfig.business.foundedYear;
-const area        = siteConfig.business.serviceArea;
+const locale = Astro.params.lang as string;
+const vars = baseVars(locale);
+const [lead, ...restMain] = siteConfig.mainServices;
 
 const pageSeo = seo({
   locale,
   path: "",
-  title: `${serviceName} In ${city} | ${name}`,
-  description: `${name} provides professional ${serviceName} in ${city} and surrounding areas. Licensed, insured, free estimates. Call ${phone} or request a quote online.`,
-  schema: [websiteSchema(locale), localBusinessSchema(locale)],
+  title: ui("home.title", locale, vars),
+  description: ui("home.description", locale, vars),
+  image: siteConfig.hero.image
 });
+pageSeo.schema = [webPageSchema(locale, pageSeo.title, pageSeo.canonical, pageSeo.description)];
 
-const allPosts = (await getCollection("blog")).filter((p) => !false).sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
-const recentPosts = allPosts.slice(0, 3);
+const posts = (await postsFor(locale)).slice(0, 3);
+const dateFmt = new Intl.DateTimeFormat(dateLocale(locale), { year: "numeric", month: "long", day: "numeric" });
 
-// Homepage FAQ — AEO-optimised direct answers
-const homeFaqs = [
-  {
-    q: `How quickly can you respond to a ${serviceName.toLowerCase()} call in ${city}?`,
-    a: `${name} offers same-day and emergency response across ${city} and ${area}. In most cases we can be on-site within 1–3 hours of your call.`
-  },
-  {
-    q: `Are your ${serviceName.toLowerCase()} technicians licensed and insured?`,
-    a: `Yes. Every technician at ${name} is fully licensed, bonded, and insured. We carry full liability insurance and all required local licences for ${city}.`
-  },
-  {
-    q: `Do you provide free estimates for ${serviceName.toLowerCase()} in ${city}?`,
-    a: `Yes. We provide free, no-obligation estimates for all ${serviceName.toLowerCase()} work in ${city} and surrounding areas. There is no charge to assess the job and give you a clear upfront price.`
-  },
-  {
-    q: `What areas do you serve besides ${city}?`,
-    a: `We serve ${area}. Our location pages list every community we cover with the same fast, professional service.`
-  },
-  {
-    q: `What makes ${name} different from other ${serviceName.toLowerCase()} companies in ${city}?`,
-    a: `We combine same-day availability, transparent upfront pricing, and a 100% satisfaction guarantee. We have been serving ${city} since ${year} and every job is backed by our written guarantee.`
-  },
-];
+const steps = blocks<Array<{ title: string; body: string }>>("process.steps", locale, vars).map((s) => ({ title: s.title, text: s.body }));
+const faqs = localizedFaq(siteConfig.faq, locale);
+const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
+  service.children.slice(0, 3).map((child) => ({ label: t(child.title, locale), href: subservicePath(locale, service, child) }));
 ---
+
 <BaseLayout seo={pageSeo}>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       1. HERO SLIDER — full-height, 3 slides, popup CTA
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <HeroSlider
+  <Hero
+    variant="home"
     locale={locale}
-    slides={siteConfig.heroSlides ?? []}
-    badges={[
-      locale === "hr" ? "Licencirani i osigurani" : "Licensed & Insured",
-      locale === "hr" ? "Usluga isti dan" : "Same-Day Service",
-      locale === "hr" ? "Besplatne procjene" : "Free Estimates",
-    ]}
+    title={t(siteConfig.hero.title, locale)}
+    text={t(siteConfig.hero.text, locale)}
+    image={siteConfig.hero.image}
+    imageAlt={t(siteConfig.hero.imageAlt, locale)}
+    facts={facts(locale)}
   />
 
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       2. TRUST BAR — social proof numbers below the fold
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="trust-bar-section" aria-label="Key statistics">
+  <section class="section" id="services" aria-labelledby="services-heading">
     <div class="container">
-      <div class="trust-stat-grid">
-        {[
-          { value: siteConfig.stats?.jobsCompleted ?? "500+",       label: locale === "hr" ? "Završenih poslova" : "Jobs Completed" },
-          { value: (siteConfig.stats?.yearsInBusiness ?? "12+"),    label: locale === "hr" ? "Godina iskustva" : "Years in Business" },
-          { value: (siteConfig.stats?.averageRating ?? "4.9") + "★", label: locale === "hr" ? "Prosječna ocjena" : "Average Rating" },
-          { value: "100%",                                           label: locale === "hr" ? "Zadovoljstvo zajamčeno" : "Satisfaction Guaranteed" },
-        ].map((stat) => (
-          <div class="trust-stat-item">
-            <span class="trust-stat-number">{stat.value}</span>
-            <span class="trust-stat-label">{stat.label}</span>
-          </div>
-        ))}
+      <div class="section-head">
+        <h2 id="services-heading">{ui("home.services.heading", locale, vars)}</h2>
       </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       3. PROBLEMS SECTION — pain-point recognition
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-light" id="problems" aria-labelledby="problems-heading">
-    <div class="container">
-      <p class="eyebrow">{ui("problems.eyebrow", locale)}</p>
-      <h2 id="problems-heading">{ui("problems.heading", locale).replace("{service}", serviceName).replace("{city}", city)}</h2>
-      <p class="section-lead">{locale === "hr" ? "Prepoznajete li neku od ovih situacija?" : "Do any of these sound familiar?"}</p>
-      <div class="problems-grid">
-        {[
-          ui("problems.p1", locale),
-          ui("problems.p2", locale),
-          ui("problems.p3", locale).replace("{city}", city),
-          ui("problems.p4", locale).replace("{city}", city),
-          ui("problems.p5", locale),
-          ui("problems.p6", locale),
-        ].map((problem) => (
-          <div class="problem-card">
-            <span class="problem-check" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <p>{problem}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       4. WELCOME / ABOUT SPLIT — image + copy, Est. badge
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section" id="about" aria-labelledby="welcome-heading">
-    <div class="container welcome-split">
-      <div class="welcome-image-wrap">
-        <img
-          src={(siteConfig.brand as any).images?.team ?? 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=80'}
-          alt={`${name} team providing ${serviceName} in ${city}`}
-          width="900" height="600"
-          loading="lazy" decoding="async"
-          class="welcome-img"
-        />
-        <div class="welcome-badge" aria-label={`Established ${year}`}>
-          <span class="welcome-badge-year">Est. {year}</span>
-          <span class="welcome-badge-label">Trusted Local Experts</span>
-        </div>
-      </div>
-      <div class="welcome-copy">
-        <p class="eyebrow">{ui("welcome.eyebrow", locale)}</p>
-        <h2 id="welcome-heading">{ui("welcome.heading", locale).replace("{name}", name)}</h2>
-        <p class="welcome-lead">{name} is {city}'s trusted residential and commercial {serviceName.toLowerCase()} provider. Licensed, insured, and serving the greater {area} since {year} — with same-day service, transparent pricing, and a 100% satisfaction guarantee on every job.</p>
-        <p>We believe great {serviceName.toLowerCase()} starts with honest communication. Before any work begins, we explain exactly what needs to be done, how long it will take, and what it will cost. No surprises, no upsells, no pressure. Just professional service delivered by people who care about getting it right.</p>
-        <ul class="welcome-list" role="list">
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            Serving {city} and surrounding communities since {year}
-          </li>
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            Licensed, bonded, and insured professionals
-          </li>
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            100% satisfaction guarantee on every job
-          </li>
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            Free, no-obligation estimates — same day available
-          </li>
-        </ul>
-        <div class="welcome-actions">
-          <button class="btn btn-primary" data-open-form-popup aria-label="Get a free estimate">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-            Get a Free Estimate
-          </button>
-          {phone && (
-            <a href={`tel:${phone}`} class="btn btn-outline" aria-label={`Call ${name}`}>
-              Call {phone}
-            </a>
-          )}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       4b. LOCAL EXPERTISE NARRATIVE — ~200 words of city-specific body copy
-       (AEO: answers "why choose a local provider in [city]?")
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-light" aria-labelledby="local-heading">
-    <div class="container local-narrative">
-      <div class="local-narrative-text">
-        <p class="eyebrow">Local Expertise</p>
-        <h2 id="local-heading">Your Trusted {serviceName} Experts in {city}</h2>
-        <p>
-          Choosing a local {serviceName.toLowerCase()} provider in {city} means more than just finding someone nearby.
-          It means working with a team that understands the specific infrastructure, building codes, and
-          climate conditions that affect homes and businesses in {area}. At {name}, every technician
-          lives and works in this community — which means faster response times, better local knowledge,
-          and a genuine stake in the quality of every job we complete.
-        </p>
-        <p>
-          We have built our reputation one job at a time over {siteConfig.stats?.yearsInBusiness ?? "more than a decade"} of
-          serving {city} residents and business owners. Our customers return to us because they know
-          what to expect: clear communication before the work starts, skilled professionals who respect
-          their property, and a final result that meets the highest standards. We do not subcontract
-          work or send untrained helpers — every technician on our team is fully qualified and
-          background-checked.
-        </p>
-        <p>
-          Whether you need routine maintenance, an urgent repair, or a full installation project,
-          {name} is the {city} team that shows up on time, explains every step, and stands behind
-          the work with a written satisfaction guarantee. That is the local difference.
-        </p>
-      </div>
-      <div class="local-narrative-features">
-        {[
-          { title: "Same-Day Availability",      body: `When you call ${name}, we aim to have a technician on-site in ${city} within hours — not days. Emergencies are answered around the clock.` },
-          { title: "Transparent Upfront Pricing", body: `We provide a detailed written estimate before any work begins. The price you are quoted is the price you pay — no surprise charges, ever.` },
-          { title: "Fully Licensed & Insured",    body: `Every member of our team carries full licensing, bonding, and liability insurance. You are protected from the moment we arrive.` },
-          { title: "Written Satisfaction Guarantee", body: `If you are not completely satisfied with the result, we return and make it right at no additional cost. That is our commitment to every ${city} customer.` },
-        ].map((feat) => (
-          <div class="local-feature-item">
-            <div class="local-feature-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-            <div>
-              <strong class="local-feature-title">{feat.title}</strong>
-              <p class="local-feature-body">{feat.body}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       5. SERVICES GRID — ServiceCard components
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-light" id="services" aria-labelledby="services-heading">
-    <div class="container">
-      <p class="eyebrow">{ui("services.eyebrow", locale)}</p>
-      <h2 id="services-heading">{city} {serviceName} Services</h2>
-      <p class="section-lead">
-        Whether you need {allServices.slice(0,3).map((s) => t(s.title, locale)).join(", ")}, or help choosing the right option, {name} makes the process simple.
-      </p>
-      <div class="grid grid-3" style="margin-top:clamp(32px,5vw,48px)">
-        {allServices.map((service) => (
+      <div class="home-services">
+        {lead && (
           <ServiceCard
-              locale={locale}
-            title={t(service.title, locale)}
-            description={t(service.short, locale)}
-            image={service.image}
-            href={servicePath(locale, service)}
-            alt={`${t(service.title, locale)} in ${city}`}
+            size="large"
+            title={t(lead.title, locale)}
+            description={t(lead.short, locale)}
+            image={lead.image}
+            href={servicePath(locale, lead)}
+            links={childLinks(lead)}
           />
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       6. WHY CHOOSE US — icon cards on dark background + stats row
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-charcoal" id="why" aria-labelledby="why-heading">
-    <div class="container">
-      <p class="eyebrow" style="color:var(--brand-accent)">{ui("why.eyebrow", locale)}</p>
-      <h2 id="why-heading" style="color:#fff">{ui("why.heading", locale).replace("{name}", name)}</h2>
-      <p class="section-lead" style="color:rgba(255,255,255,.7)">{ui("why.subheading", locale).replace("{city}", city)}</p>
-      <div class="why-grid">
-        {[
-          { icon: "clock",   title: ui("why.reasons.speed.title", locale),     text: ui("why.reasons.speed.body", locale) },
-          { icon: "shield",  title: ui("why.reasons.licensed.title", locale),  text: ui("why.reasons.licensed.body", locale) },
-          { icon: "dollar",  title: ui("why.reasons.pricing.title", locale),   text: ui("why.reasons.pricing.body", locale).replace("{city}", city) },
-          { icon: "star",    title: ui("why.reasons.guarantee.title", locale), text: ui("why.reasons.guarantee.body", locale) },
-          { icon: "map",     title: ui("why.reasons.local.title", locale),     text: ui("why.reasons.local.body", locale) },
-          { icon: "phone",   title: "Available 24/7",                          text: `Emergency ${serviceName.toLowerCase()} calls answered around the clock in ${city}.` },
-        ].map((card) => (
-          <div class="why-card">
-            <div class="why-icon" aria-hidden="true">
-              {card.icon === "clock" && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>}
-              {card.icon === "shield" && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>}
-              {card.icon === "dollar" && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>}
-              {card.icon === "star" && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>}
-              {card.icon === "map" && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>}
-              {card.icon === "phone" && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>}
-            </div>
-            <h3 class="why-title">{card.title}</h3>
-            <p class="why-text">{card.text}</p>
-          </div>
-        ))}
-      </div>
-      <div class="stat-grid" style="margin-top:clamp(40px,6vw,64px)">
-        {[
-          { value: siteConfig.stats?.jobsCompleted ?? "500+",        label: locale === "hr" ? "Završenih poslova" : "Jobs Completed" },
-          { value: siteConfig.stats?.yearsInBusiness ?? "12+",       label: locale === "hr" ? "Godina iskustva" : "Years in Business" },
-          { value: (siteConfig.stats?.averageRating ?? "4.9") + "★", label: locale === "hr" ? "Prosječna ocjena" : "Average Rating" },
-          { value: siteConfig.stats?.responseTime ?? "1hr",          label: locale === "hr" ? "Prosječno vrijeme odgovora" : "Avg. Response Time" },
-        ].map((stat) => (
-          <div class="stat-item">
-            <div class="stat-number" style="color:var(--brand-accent)">{stat.value}</div>
-            <div class="stat-label" style="color:rgba(255,255,255,.65)">{stat.label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       7. PROCESS SECTION — numbered steps
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <ProcessSection
-    title={`How Our ${serviceName} Process Works`}
-    subtitle={`Simple, fast, and professional ${serviceName.toLowerCase()} service in ${city}. Here is what to expect when you contact us.`}
-    steps={[
-      { title: "Contact Us",          text: `Call ${phone} or submit a quick online form. We respond within the hour and confirm your appointment.` },
-      { title: "Get a Free Estimate", text: "We assess the job and give you a clear, upfront price — no hidden fees, no surprises, no pressure." },
-      { title: "We Do the Work",      text: `Our licensed technicians arrive on time in ${city} and complete the job to the highest professional standard.` },
-      { title: "You're Satisfied",    text: "We don't leave until the job is done right and you're completely happy. Every job is backed by our satisfaction guarantee." },
-    ]}
-  />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       8. IMAGE-RICH SPLIT — work-in-progress photo + educational copy
-       (AEO: answers "what does this service include?")
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-light" aria-labelledby="work-heading">
-    <div class="container work-split">
-      <div class="work-copy">
-        <p class="eyebrow">Our Work</p>
-        <h2 id="work-heading">What Professional {serviceName} Looks Like in {city}</h2>
-        <p>When you hire {name}, you get more than just a quick fix. You get a thorough, professional service delivered by technicians who understand the specific demands of {city} homes and businesses. Every job starts with a proper assessment, uses the right tools and materials, and ends with a clean, documented result.</p>
-        <p>We handle everything from routine maintenance and minor repairs to complex installations and emergency callouts. Our team is trained to work efficiently without cutting corners — because a job done right the first time saves you time and money in the long run.</p>
-        <h3>What Every Job Includes</h3>
-        <ul class="work-list" role="list">
-          <li>Full assessment and upfront written estimate</li>
-          <li>Professional-grade tools and materials</li>
-          <li>Clean, respectful work in your home or business</li>
-          <li>Clear explanation of the work completed</li>
-          <li>Post-service walkthrough and satisfaction check</li>
-          <li>Written warranty on all labour and parts</li>
-        </ul>
-        <button class="btn btn-primary" data-open-form-popup style="margin-top:24px" aria-label="Request a free estimate">
-          Request a Free Estimate
-        </button>
-      </div>
-      <div class="work-image-wrap">
-        <img
-          src={(siteConfig.brand as any).images?.hero ?? 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1920&q=80'?.[1] ?? (siteConfig.brand as any).images?.team ?? 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=80'}
-          alt={`${name} professional ${serviceName.toLowerCase()} work in ${city}`}
-          width="900" height="600"
-          loading="lazy" decoding="async"
-          class="work-img"
-        />
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       8b. SERVICE COMMITMENT — full-width 3-column narrative (~300 words)
-       (AEO: answers "what is your service standard?" and "what warranty do you offer?")
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-charcoal" aria-labelledby="commitment-heading">
-    <div class="container">
-      <p class="eyebrow" style="color:var(--brand-accent)">Our Commitment</p>
-      <h2 id="commitment-heading" style="color:#fff">The {name} Standard of Service</h2>
-      <p class="section-lead" style="color:rgba(255,255,255,.75)">
-        Every {serviceName.toLowerCase()} job we complete in {city} is held to the same high standard — whether it is a
-        small repair or a major installation. Here is what that standard means in practice.
-      </p>
-      <div class="commitment-grid">
-        <div class="commitment-col">
-          <h3>Before We Start</h3>
-          <p>
-            Every job begins with a thorough site assessment. We take the time to understand exactly
-            what the problem is, what caused it, and what the best long-term solution looks like.
-            We then provide a clear, written estimate that covers all labour, materials, and any
-            potential complications — so you can make an informed decision with no pressure.
-          </p>
-          <p>
-            We will never recommend unnecessary work or upsell services you do not need. Our goal
-            is to solve your problem efficiently and cost-effectively, not to maximize the invoice.
-          </p>
-        </div>
-        <div class="commitment-col">
-          <h3>While We Work</h3>
-          <p>
-            Our technicians treat your home or business with the same care and respect they would
-            give their own. We use protective coverings, keep the work area clean throughout the
-            job, and communicate any unexpected findings immediately — before proceeding with
-            additional work.
-          </p>
-          <p>
-            All materials we use meet or exceed {city} building code requirements. We do not cut
-            corners on materials to save time or reduce costs — because the quality of what goes
-            into a job determines how long it lasts.
-          </p>
-        </div>
-        <div class="commitment-col">
-          <h3>After We Finish</h3>
-          <p>
-            When the job is complete, we walk you through everything that was done and explain
-            how to maintain the result. We leave the site clean, document all work completed,
-            and provide a written warranty covering both labour and parts.
-          </p>
-          <p>
-            Our relationship with {city} customers does not end when we leave the job site.
-            If any issue arises related to our work, we return promptly and resolve it at no
-            charge. That is the written guarantee we stand behind on every single job.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       8c. COMMUNITY TRUST NARRATIVE — ~150 words of social proof copy
-       (AEO: answers "are you a trusted local business?")
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section section-light" aria-labelledby="community-heading">
-    <div class="container community-trust">
-      <div class="community-trust-copy">
-        <p class="eyebrow">Community Trust</p>
-        <h2 id="community-heading">Proudly Serving {city} Since {year}</h2>
-        <p>
-          Over the years, {name} has become one of the most recognized and trusted names in
-          {serviceName.toLowerCase()} across {area}. That reputation was not built through advertising —
-          it was built through consistent, reliable service delivered to thousands of homeowners
-          and business owners who chose to trust us with their properties.
-        </p>
-        <p>
-          We are proud to be a locally owned and operated business. When you call {name}, you
-          are not reaching a national call centre. You are speaking directly with a local team
-          that knows {city}, knows the challenges that local properties face, and is invested
-          in the long-term wellbeing of this community. That local accountability is something
-          no national franchise can replicate.
-        </p>
-        <p>
-          Our customers recommend us to their neighbors, family members, and colleagues because
-          they know we will treat every referral with the same care and professionalism they
-          experienced themselves. Word-of-mouth from satisfied {city} customers remains our
-          single greatest source of new business — and we intend to keep it that way.
-        </p>
-      </div>
-      <div class="community-trust-stats">
-        <div class="community-stat">
-          <span class="community-stat-number">{siteConfig.stats?.jobsCompleted ?? "500+"}</span>
-          <span class="community-stat-label">Jobs Completed in {area}</span>
-        </div>
-        <div class="community-stat">
-          <span class="community-stat-number">{siteConfig.stats?.yearsInBusiness ?? "12"}+</span>
-          <span class="community-stat-label">Years Serving {city}</span>
-        </div>
-        <div class="community-stat">
-          <span class="community-stat-number">{siteConfig.stats?.averageRating ?? "4.9"}★</span>
-          <span class="community-stat-label">Average Customer Rating</span>
-        </div>
-        <div class="community-stat">
-          <span class="community-stat-number">100%</span>
-          <span class="community-stat-label">Satisfaction Guarantee</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       9. SERVICE AREA SECTION — LocationCard grid
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <section class="section" id="service-area" aria-labelledby="area-heading">
-    <div class="container">
-      <p class="eyebrow">{ui("locations.eyebrow", locale)}</p>
-      <h2 id="area-heading">{serviceName} Across {area}</h2>
-      <p class="section-lead">
-        {name} provides {serviceName.toLowerCase()} throughout {area}. Whether you are in {city} or a surrounding community, our team is nearby and ready to help.
-      </p>
-      <div class="grid grid-3" style="margin-top:clamp(32px,5vw,48px)">
-        {siteConfig.locations.map((location) => (
-          <LocationCard
-            title={location.name}
-            href={locationPath(locale, location.id)}
-            image={location.image}
-          />
-        ))}
-      </div>
-      <p style="margin-top:32px;text-align:center;color:var(--color-text-muted)">
-        Don't see your area? <a href={localizedPath(locale, "contact")} style="color:var(--brand-accent);font-weight:600">Contact us</a> — we may still be able to help.
-      </p>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       10. REVIEWS SECTION
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <ReviewsSection
-    locale={locale}
-  />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       11. FAQ SECTION — AEO/GEO optimised
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <FaqSection
-    title={`Frequently Asked Questions About ${serviceName} in ${city}`}
-    items={homeFaqs}
-  />
-
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       12. BLOG PREVIEW — 3 most recent posts
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  {recentPosts.length > 0 && (
-    <section class="section section-light" aria-labelledby="blog-preview-heading">
-      <div class="container">
-        <p class="eyebrow">{ui("blog.eyebrow", locale)}</p>
-        <h2 id="blog-preview-heading">{serviceName} Tips & Local Advice</h2>
-        <p class="section-lead">Helpful guides and advice for {city} residents and businesses.</p>
-        <div class="grid grid-3" style="margin-top:clamp(32px,5vw,48px)">
-          {recentPosts.map((post) => (
-            <BlogCard post={post} locale={locale} />
+        )}
+        <div class="home-services-rest">
+          {restMain.map((service) => (
+            <ServiceCard
+              title={t(service.title, locale)}
+              description={t(service.short, locale)}
+              image={service.image}
+              href={servicePath(locale, service)}
+              links={childLinks(service)}
+            />
           ))}
         </div>
-        <div style="text-align:center;margin-top:40px">
-          <a href={localizedPath(locale, "blog")} class="btn btn-outline">
-            View All Articles →
-          </a>
+      </div>
+      {siteConfig.secondaryCategories.length > 0 && (
+        <div class="home-more">
+          <h3>{ui("home.services.more", locale, vars)}</h3>
+          <LinkGrid
+            columns={3}
+            items={siteConfig.secondaryCategories.map((service) => ({
+              label: t(service.title, locale),
+              href: servicePath(locale, service)
+            }))}
+          />
+          <p><a class="text-link" href={servicesHubPath(locale)}>{ui("nav.allServices", locale)}</a></p>
         </div>
+      )}
+    </div>
+  </section>
+
+  <div class="section-light">
+    <Commitments locale={locale} title={ui("home.work.heading", locale, vars)}>
+      <p><a class="text-link" href={localizedPath(locale, "about")}>{ui("home.work.about", locale)}</a></p>
+    </Commitments>
+  </div>
+
+  <ProcessSection title={ui("home.process.heading", locale)} steps={steps} />
+
+  <section class="section home-areas" id="service-area" aria-labelledby="areas-heading">
+    <div class="container home-areas-layout">
+      <div class="home-areas-copy">
+        <h2 id="areas-heading">{ui("home.areas.heading", locale, vars)}</h2>
+        <p class="section-lead">{ui("home.areas.lead", locale, vars)}</p>
+        <ul class="town-list">
+          {siteConfig.locations.map((location) => (
+            <li><a href={locationPath(locale, location.id)}>{location.name}</a></li>
+          ))}
+        </ul>
+        <p><a class="text-link" href={serviceAreaPath(locale)}>{ui("nav.allLocations", locale)}</a></p>
+      </div>
+      {siteConfig.brand.images.area && (
+        <div class="media home-areas-media">
+          <Img src={siteConfig.brand.images.area} alt="" sizes="(min-width: 56rem) 40vw, 100vw" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <ReviewsSection locale={locale} />
+
+  <FaqSection
+    title={ui("home.faq.heading", locale, vars)}
+    lead={ui("home.faq.lead", locale)}
+    items={faqs}
+    group="home-faq"
+    tone="sunk"
+  >
+    <p slot="aside"><a class="text-link" href={localizedPath(locale, "faq")}>{ui("home.faq.all", locale)}</a></p>
+  </FaqSection>
+
+  {posts.length > 0 && (
+    <section class="section" aria-labelledby="guides-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="guides-heading">{ui("home.blog.heading", locale, vars)}</h2>
+        </div>
+        <ul class="guide-list">
+          {posts.map((post) => (
+            <li>
+              <a href={blogPostPath(locale, post.key)}>
+                <time datetime={new Date(post.data.date).toISOString().slice(0, 10)}>{dateFmt.format(new Date(post.data.date))}</time>
+                <span class="guide-title">{post.data.title}</span>
+                <span class="guide-desc">{post.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="guide-more"><a class="text-link" href={localizedPath(locale, "blog")}>{ui("home.blog.all", locale)}</a></p>
       </div>
     </section>
   )}
 
-  <!-- ═══════════════════════════════════════════════════════════════════════
-       13. FINAL CTA + FORM
-  ═══════════════════════════════════════════════════════════════════════════ -->
-  <FinalCta
-    locale={locale}
-    title={`Get A Free ${serviceName} Estimate in ${city}`}
-    text={`Fill out the quick form to schedule a no-pressure, no-obligation quote for ${serviceName} in ${city} and nearby areas. We respond within one business hour.`}
-  />
-
+  <FinalCta locale={locale} />
 </BaseLayout>
 
 <style>
-  /* ── Trust stat bar ─────────────────────────────────────────────────────── */
-  .trust-bar-section {
-    background: var(--brand-primary);
-    padding: clamp(24px, 4vw, 40px) 0;
-  }
-  .trust-stat-grid {
+  .home-services {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: rgba(255,255,255,.12);
-    border: 1px solid rgba(255,255,255,.12);
-  }
-  .trust-stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: clamp(20px,3vw,32px) clamp(12px,2vw,24px);
-    background: var(--brand-primary);
-    text-align: center;
-  }
-  .trust-stat-number {
-    font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 800;
-    color: var(--brand-accent);
-    line-height: 1;
-  }
-  .trust-stat-label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: rgba(255,255,255,.7);
-    text-transform: uppercase;
-    letter-spacing: .05em;
-  }
-  @media (max-width: 640px) {
-    .trust-stat-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* ── Problems grid ──────────────────────────────────────────────────────── */
-  .problems-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(12px, 2vw, 20px);
-    margin-top: clamp(28px, 4vw, 40px);
-  }
-  .problem-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    background: #fff;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: clamp(16px, 2.5vw, 24px);
-    box-shadow: var(--shadow-card);
-    transition: box-shadow .2s ease, transform .2s ease;
-  }
-  .problem-card:hover {
-    box-shadow: var(--shadow-hover);
-    transform: translateY(-2px);
-  }
-  .problem-check {
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--brand-accent);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 1px;
-  }
-  .problem-card p {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--color-text);
-    line-height: 1.55;
-  }
-  @media (max-width: 768px) {
-    .problems-grid { grid-template-columns: 1fr; }
-  }
-  @media (min-width: 769px) and (max-width: 1024px) {
-    .problems-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* ── Welcome split ──────────────────────────────────────────────────────── */
-  .welcome-split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(40px, 6vw, 80px);
-    align-items: center;
-  }
-  .welcome-image-wrap {
-    position: relative;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-  .welcome-img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3/2;
-    object-fit: cover;
-    display: block;
-  }
-  .welcome-badge {
-    position: absolute;
-    bottom: 20px;
-    right: 20px;
-    background: var(--brand-accent);
-    color: #fff;
-    padding: 12px 18px;
-    border-radius: var(--radius-md);
-    text-align: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,.25);
-  }
-  .welcome-badge-year {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .welcome-badge-label {
-    display: block;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    margin-top: 3px;
-    opacity: .9;
-  }
-  .welcome-copy { display: flex; flex-direction: column; gap: 0; }
-  .welcome-lead {
-    font-size: 1.0625rem;
-    color: var(--color-text-muted);
-    line-height: 1.75;
-    margin-bottom: 16px;
-  }
-  .welcome-list {
-    list-style: none;
-    padding: 0;
-    margin: 16px 0 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .welcome-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.9375rem;
-    color: var(--color-text);
-    font-weight: 500;
-  }
-  .welcome-list li svg { color: var(--brand-accent); flex-shrink: 0; }
-  .welcome-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  @media (max-width: 768px) {
-    .welcome-split { grid-template-columns: 1fr; }
-    .welcome-image-wrap { order: -1; }
-  }
-
-  /* ── Work split ─────────────────────────────────────────────────────────── */
-  .work-split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(40px, 6vw, 80px);
-    align-items: center;
-  }
-  .work-img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3/2;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-    display: block;
-    box-shadow: var(--shadow-hover);
-  }
-  .work-list {
-    list-style: none;
-    padding: 0;
-    margin: 16px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .work-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.9375rem;
-    color: var(--color-text);
-  }
-  .work-list li::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--brand-accent);
-    flex-shrink: 0;
-  }
-  @media (max-width: 768px) {
-    .work-split { grid-template-columns: 1fr; }
-    .work-image-wrap { order: -1; }
-  }
-
-  /* ── Why grid ───────────────────────────────────────────────────────────── */
-  .why-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(16px, 2.5vw, 24px);
-    margin-top: clamp(32px, 5vw, 48px);
-  }
-  .why-card {
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,255,255,.08);
-    border-radius: var(--radius-md);
-    padding: clamp(20px, 3vw, 32px);
-    transition: background .2s ease, border-color .2s ease;
-  }
-  .why-card:hover {
-    background: rgba(255,255,255,.08);
-    border-color: rgba(255,255,255,.15);
-  }
-  .why-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-sm);
-    background: var(--brand-accent);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-  }
-  .why-title {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    color: #fff;
-    margin: 0 0 8px;
-  }
-  .why-text {
-    font-size: 0.875rem;
-    color: rgba(255,255,255,.65);
-    line-height: 1.65;
-    margin: 0;
-  }
-  @media (max-width: 768px) {
-    .why-grid { grid-template-columns: 1fr; }
-  }
-  @media (min-width: 769px) and (max-width: 1024px) {
-    .why-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* ── Stats row ──────────────────────────────────────────────────────────── */
-  .stat-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.08);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-  .stat-item {
-    background: rgba(255,255,255,.04);
-    padding: clamp(24px,4vw,40px) clamp(16px,3vw,32px);
-    text-align: center;
-  }
-  .stat-number {
-    font-family: var(--font-display);
-    font-size: clamp(2rem,4vw,3rem);
-    font-weight: 800;
-    line-height: 1;
-    margin-bottom: 6px;
-  }
-  .stat-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-  }
-  @media (max-width: 640px) {
-    .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* ── Section lead ───────────────────────────────────────────────────────── */
-  .section-lead {
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
-    color: var(--color-text-muted);
-    max-width: 640px;
-    line-height: 1.7;
-    margin-top: 12px;
-  }
-
-  /* ── Local narrative section ─────────────────────────────────────────────── */
-  .local-narrative {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(40px, 6vw, 80px);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
     align-items: start;
   }
-  .local-narrative-text h2 {
-    margin-bottom: 20px;
+  .home-services-rest {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
   }
-  .local-narrative-text p {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--color-text-muted);
-    margin-bottom: 16px;
+  .home-more {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 2rem + 3vw, 5rem);
   }
-  .local-narrative-features {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding-top: 8px;
-  }
-  .local-feature-item {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-  }
-  .local-feature-icon {
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--brand-accent);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 2px;
-  }
-  .local-feature-title {
-    display: block;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    color: var(--color-heading);
-    margin-bottom: 4px;
-  }
-  .local-feature-body {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-    line-height: 1.65;
-    margin: 0;
-  }
-  @media (max-width: 768px) {
-    .local-narrative { grid-template-columns: 1fr; }
+  .home-more h3 {
+    font-size: var(--text-xl);
   }
 
-  /* ── Service commitment section ──────────────────────────────────────────── */
-  .commitment-grid {
+  .home-areas-layout {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(24px, 4vw, 48px);
-    margin-top: clamp(32px, 5vw, 48px);
-  }
-  .commitment-col h3 {
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: #fff;
-    margin: 0 0 14px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--brand-accent);
-  }
-  .commitment-col p {
-    font-size: 0.9375rem;
-    color: rgba(255,255,255,.7);
-    line-height: 1.75;
-    margin-bottom: 14px;
-  }
-  .commitment-col p:last-child { margin-bottom: 0; }
-  @media (max-width: 768px) {
-    .commitment-grid { grid-template-columns: 1fr; }
-  }
-  @media (min-width: 769px) and (max-width: 1024px) {
-    .commitment-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* ── Community trust section ─────────────────────────────────────────────── */
-  .community-trust {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(40px, 6vw, 80px);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(2rem, 1rem + 5vw, 6rem);
     align-items: center;
   }
-  .community-trust-copy p {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--color-text-muted);
-    margin-bottom: 16px;
-  }
-  .community-trust-stats {
+  .home-areas-copy {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    background: var(--color-border);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
+    gap: 1.5rem;
   }
-  .community-stat {
-    background: #fff;
-    padding: clamp(20px, 3vw, 32px);
+  .home-areas-copy .section-lead {
+    margin-top: 0;
+  }
+  .town-list {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    text-align: center;
-  }
-  .community-stat-number {
+    flex-wrap: wrap;
+    gap: 0.1em 0.5em;
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 800;
-    color: var(--brand-accent);
-    line-height: 1;
+    font-size: var(--text-3xl);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.15;
   }
-  .community-stat-label {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    line-height: 1.4;
+  .town-list li:not(:last-child)::after {
+    content: ",";
+    color: var(--ink-subtle);
   }
-  @media (max-width: 768px) {
-    .community-trust { grid-template-columns: 1fr; }
+  .town-list a {
+    color: var(--ink);
+    background: linear-gradient(var(--brand-accent), var(--brand-accent)) no-repeat 0 92% / 0 0.14em;
+    transition: background-size var(--transition-slow);
+  }
+  .town-list a:hover {
+    background-size: 100% 0.14em;
+  }
+  .home-areas-media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .guide-list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .guide-list a {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 0.5rem 2rem;
+    align-items: baseline;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .guide-list time {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .guide-title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .guide-desc {
+    color: var(--ink-muted);
+  }
+  .guide-list a:hover .guide-title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--brand-accent);
+  }
+  .guide-more {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 56rem) {
+    .home-services,
+    .home-areas-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .home-areas-media {
+      aspect-ratio: 16 / 10;
+    }
+    .guide-list a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .town-list a {
+      transition: none;
+    }
   }
 </style>

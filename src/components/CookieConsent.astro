@@ -1,71 +1,82 @@
 ---
-import { siteConfig } from "@/site.config";
-Astro.props;
-const requireConsent = siteConfig.integrations.requireCookieConsent;
-if (!requireConsent) return;
+import { localizedPath } from "@/lib/routes";
+import { ui } from "@/i18n";
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
 ---
 
-<div class="cookie-consent" id="cookie-consent" role="dialog" aria-label="Cookie consent" style="display:none">
-  <div class="cookie-consent-text">
-    <p>We use cookies for analytics to improve your experience. You can customize your preferences or accept all cookies.</p>
+<section class="cookie-consent" data-cookie-consent hidden aria-labelledby="cookie-consent-title">
+  <div>
+    <h2 id="cookie-consent-title">{ui("cookie.heading", locale)}</h2>
+    <p>
+      {ui("cookie.body", locale)}
+      <a class="text-link" href={localizedPath(locale, "privacy-policy")}>{ui("footer.links.privacy", locale)}</a>
+    </p>
   </div>
   <div class="cookie-consent-actions">
-    <button class="button button-primary cookie-btn" id="cookie-accept" type="button">Accept</button>
-    <button class="button button-secondary cookie-btn" id="cookie-decline" type="button">Decline</button>
-    <button class="cookie-customize-btn" id="cookie-customize" type="button" aria-expanded="false" aria-controls="cookie-panel">Customize</button>
+    <button class="btn btn-outline btn-sm" type="button" data-cookie-choice="reject">{ui("cookie.rejectAll", locale)}</button>
+    <button class="btn btn-primary btn-sm" type="button" data-cookie-choice="accept">{ui("cookie.acceptAll", locale)}</button>
   </div>
-  <div class="cookie-consent-panel" id="cookie-panel" style="display:none">
-    <label class="cookie-toggle-label">
-      <input type="checkbox" id="cookie-analytics" checked />
-      <span><strong>Analytics</strong> — Help us improve by tracking visits and interactions.</span>
-    </label>
-    <label class="cookie-toggle-label">
-      <input type="checkbox" id="cookie-marketing" />
-      <span><strong>Marketing</strong> — Used for advertising and retargeting.</span>
-    </label>
-    <button class="button button-primary cookie-btn" id="cookie-save" type="button" style="margin-top:8px">Save Preferences</button>
-  </div>
-</div>
-<script is:inline>
-  (function() {
-    var bar = document.getElementById("cookie-consent");
-    if (!bar) return;
-    var stored = null;
-    try { stored = JSON.parse(localStorage.getItem("cookie_consent")); } catch(e) {}
-    if (stored) {
-      window.__cookieConsent = stored;
-      bar.style.display = "none";
-      return;
-    }
-    bar.style.display = "flex";
-    var panel = document.getElementById("cookie-panel");
+</section>
 
-    function save(consent) {
-      window.__cookieConsent = consent;
-      localStorage.setItem("cookie_consent", JSON.stringify(consent));
-      bar.style.display = "none";
-      window.dispatchEvent(new CustomEvent("cookieConsentChanged", { detail: consent }));
-    }
-
-    document.getElementById("cookie-accept").addEventListener("click", function() {
-      save({ analytics: true, marketing: true });
-    });
-
-    document.getElementById("cookie-decline").addEventListener("click", function() {
-      save({ analytics: false, marketing: false });
-    });
-
-    document.getElementById("cookie-customize").addEventListener("click", function() {
-      var isOpen = panel.style.display !== "none";
-      panel.style.display = isOpen ? "none" : "block";
-      this.setAttribute("aria-expanded", String(!isOpen));
-    });
-
-    document.getElementById("cookie-save").addEventListener("click", function() {
-      save({
-        analytics: document.getElementById("cookie-analytics").checked,
-        marketing: document.getElementById("cookie-marketing").checked
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-cookie-consent]");
+  if (bar) {
+    let stored: unknown = null;
+    try {
+      stored = JSON.parse(localStorage.getItem("cookie_consent") ?? "null");
+    } catch {}
+    if (!stored) bar.hidden = false;
+    bar.querySelectorAll<HTMLButtonElement>("[data-cookie-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const granted = button.dataset.cookieChoice === "accept";
+        const consent = { analytics: granted, marketing: granted };
+        try {
+          localStorage.setItem("cookie_consent", JSON.stringify(consent));
+        } catch {}
+        bar.hidden = true;
+        window.dispatchEvent(new CustomEvent("cookieConsentChanged", { detail: consent }));
       });
     });
-  })();
+  }
 </script>
+
+<style>
+  .cookie-consent {
+    position: fixed;
+    inset: auto 1rem 1rem auto;
+    z-index: 60;
+    display: grid;
+    gap: 1rem;
+    width: min(28rem, calc(100vw - 2rem));
+    padding: 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+  .cookie-consent[hidden] {
+    display: none;
+  }
+  h2 {
+    margin-bottom: 0.4rem;
+    font-size: var(--text-lg);
+  }
+  p {
+    font-size: var(--text-sm);
+  }
+  .cookie-consent-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+  @media (max-width: 48rem) {
+    .cookie-consent {
+      inset: auto 1rem 5.5rem 1rem;
+      width: auto;
+    }
+  }
+</style>

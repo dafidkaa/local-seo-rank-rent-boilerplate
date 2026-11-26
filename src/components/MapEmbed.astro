@@ -1,0 +1,13 @@
+---
+import { siteConfig } from "@/site.config";
+
+interface Props {
+  query?: string;
+  title: string;
+}
+const { query, title } = Astro.props;
+const src = query
+  ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=m&z=11&output=embed`
+  : siteConfig.integrations.googleMapEmbedUrl;
+---
+{src && <iframe class="map-embed" title={title} src={src} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>}

@@ -1,111 +1,64 @@
 /**
- * site.config.ts — Single Source of Truth
- * =========================================
- * This file controls ALL structured data for the site.
- * UI copy strings live in src/i18n/[locale].ts instead.
+ * site.config.ts — the single source of truth for one site.
  *
- * AI INSTRUCTIONS — HOW TO BUILD A NEW SITE:
- *   1. Read the appropriate DESIGN-[niche].md file for visual guidance
- *   2. Fill in the `business` section with real business data
- *   3. Update `brand` with the niche color palette from the DESIGN file
- *   4. Replace `images` URLs with niche-appropriate Unsplash photos
- *   5. Replace `mainServices` with the niche's actual services
- *   6. Replace `locations` with the real service area cities
- *   7. Update `heroSlides` with niche-specific headlines
- *   8. Run: npm run dev to preview, npm run build to generate all pages
+ * Everything a visitor or a search engine reads as a fact about the business
+ * comes from this file: name, phone, hours, services, locations, proof.
+ * UI copy that is the same for every business lives in src/i18n/[locale].ts.
  *
- * DEMO NICHE: Residential Plumbing — Austin, TX
+ * BUILDING A NEW SITE
+ *   1. Read DESIGN-SYSTEM.md, then the DESIGN-[niche].md brief for the trade.
+ *   2. Fill `business` with real data. Leave a field empty rather than guess:
+ *      empty fields are simply not rendered.
+ *   3. Pick a theme preset in `brand` and point `images` at real photographs.
+ *   4. Replace `mainServices` / `secondaryCategories`, giving every service its
+ *      own `intro` and `faq` so no two pages say the same thing.
+ *   5. Replace `locations`, writing `knowledge` from what is true of each town.
+ *   6. Run `npm run dev` to preview and `npm run build` to verify.
+ *
+ * DEMO NICHE: residential plumbing in Austin, Texas. The demo business and
+ * its numbers are fictional; replace every value before going live.
  */
 
 import { themePreset } from "./lib/themes";
+import type {
+  BlogCategoryOf,
+  CtaMode,
+  CommitmentOf,
+  FactOf,
+  FaqItemOf,
+  HeroOf,
+  LocaleConfigOf,
+  Localized,
+  LocationItem as LocationItemBase,
+  ReviewsConfig,
+  ServiceItemOf
+} from "./lib/config-types";
 
-// ── Locale Types ─────────────────────────────────────────────────────────────
-
+// To add a locale: add its code here, add it to `locales`, create src/i18n/[code].ts.
 export type Locale = "en" | "hr";
-// To add a locale: add its code here AND create src/i18n/[code].ts
 
-export type LocaleConfig = {
-  code: Locale;
-  label: string;
-  path: string;
-  connector: string; // grammatical connector used in URL slugs (e.g. "in", "u")
-};
-
-// ── Data Types ───────────────────────────────────────────────────────────────
-
-/**
- * LocalizedText: used for structured data fields that differ by locale.
- * For UI copy strings, use src/i18n/[locale].ts instead.
- */
-export type LocalizedText = Record<Locale, string>;
-
-export type ServiceItem = {
-  id: string;
-  /**
-   * Optional translated URL slugs per locale, e.g.
-   * slug: { hr: "ciscenje-odvoda" } → /hr/ciscenje-odvoda/
-   * Locales without an entry fall back to `id`.
-   */
-  slug?: Partial<LocalizedText>;
-  title: LocalizedText;
-  short: LocalizedText;
-  image: string;
-  /** Optional gallery images (used by the Gallery section on service pages) */
-  gallery?: Array<{ src: string; alt: string }>;
-  /** Optional before/after pair (renders a draggable comparison slider) */
-  beforeAfter?: {
-    before: { src: string; alt: string };
-    after: { src: string; alt: string };
-  };
-  children: Array<{
-    id: string;
-    slug?: Partial<LocalizedText>;
-    title: LocalizedText;
-    short: LocalizedText;
-    faq: Array<{ question: LocalizedText; answer: LocalizedText }>;
-  }>;
-};
-
-export type LocationItem = {
-  id: string;
-  name: string;
-  region: string;
-  image: string;
-  detail: string;
-  /** 1-2 sentences about the location's character, demographics, or property types */
-  knowledge?: string;
-  /** 2-4 notable local landmarks, attractions, or well-known places */
-  attractions?: string[];
-  /** Google Maps embed search query, e.g. "Austin, Texas" or "Round Rock, TX" */
-  mapEmbedQuery?: string;
-};
-
-export type HeroSlide = {
-  image: string;
-  title: LocalizedText;
-  text: LocalizedText;
-  primaryText: LocalizedText;
-  primaryHref: string;
-  secondaryText?: LocalizedText;
-  secondaryHref?: string;
-};
-
-export type BlogCategory = {
-  id: string;
-  label: LocalizedText;
-};
-
-// ── Site Configuration ────────────────────────────────────────────────────────
+export type LocaleConfig = LocaleConfigOf<Locale>;
+export type LocalizedText = Localized<Locale>;
+export type ServiceItem = ServiceItemOf<Locale>;
+export type LocationItem = LocationItemBase;
+export type Hero = HeroOf<Locale>;
+export type Fact = FactOf<Locale>;
+export type BlogCategory = BlogCategoryOf<Locale>;
+export type Commitment = CommitmentOf<Locale>;
+export type FaqItem = FaqItemOf<Locale>;
+/** @deprecated the homepage has one static hero; use `Hero`. */
+export type HeroSlide = Hero;
 
 export const siteConfig = {
 
+  /** Production origin. The SITE_URL environment variable overrides it at build time. */
   siteUrl:         "https://example.com",
   defaultLocale:   "en" as Locale,
   legalLastUpdated:"2026-01-15",
 
   locales: [
-    { code: "en" as Locale, label: "English",   path: "/en", connector: "in" },
-    { code: "hr" as Locale, label: "Hrvatski",  path: "/hr", connector: "u"  }
+    { code: "en", label: "English",  path: "/en", connector: "in", htmlLang: "en-US" },
+    { code: "hr", label: "Hrvatski", path: "/hr", connector: "u",  htmlLang: "hr" }
   ] satisfies LocaleConfig[],
 
   // ── Business Data ─────────────────────────────────────────────────────────
@@ -115,8 +68,20 @@ export const siteConfig = {
     foundedYear:   "2012",
     primaryService: {
       en: "Plumbing",
-      hr: "Vodoinstalaterstvo"
+      hr: "Vodoinstalaterske usluge"
     },
+    /** The person doing the work, plural: used in headings like "Plumbers in Austin". */
+    tradeNoun: {
+      en: "Plumbers",
+      hr: "Vodoinstalateri"
+    },
+    /**
+     * schema.org LocalBusiness subtype — use the most specific one that fits
+     * (Plumber, Electrician, HVACBusiness, RoofingContractor, Dentist, LegalService,
+     * AutoRepair, HairSalon, RealEstateAgent, MovingCompany, Locksmith,
+     * GeneralContractor, HousePainter, VeterinaryCare …). "LocalBusiness" if none fits.
+     */
+    schemaType:    "Plumber",
     primaryGbpCategory:    "Plumber",
     secondaryGbpCategories:[
       "Drainage service",
@@ -127,111 +92,202 @@ export const siteConfig = {
     ],
     city:          "Austin",
     region:        "Texas",
+    regionCode:    "TX",
     country:       "US",
     serviceArea:   "Austin Metro",
+    /**
+     * Street address and postcode exactly as on the Google Business Profile.
+     * A service-area business that hides its address there leaves both empty.
+     */
+    streetAddress: "",
+    postalCode:    "",
+    /** Coordinates of the premises, or of the town centre for a service-area business. */
+    geo:           { lat: 30.26715, lng: -97.74306 },
     phone:         "+1 (512) 555-0192",
     email:         "hello@austinproplumbing.com",
+    /** "$" to "$$$$", or a real range such as "$150–$4,000". Empty to omit. */
+    priceRange:    "$$",
+    /** Trade licence or registration as issued. Shown as a fact when present. */
+    licenseNumber: "",
+    /** Public profile URLs (Google Business Profile, Facebook, Yelp, BBB …). */
+    sameAs:        [] as string[],
     /**
-     * ctaMode controls which contact CTAs appear in Hero, HeroSlider, Header, Footer.
-     * Options: "form_phone" | "form_email" | "form_phone_email" | "phone_only" | "email_only"
+     * Which contact actions appear in the hero, header and footer.
+     * "form_phone" | "form_email" | "form_phone_email" | "phone_only" | "email_only"
      */
-    ctaMode:       "form_phone" as "form_phone" | "form_email" | "form_phone_email" | "phone_only" | "email_only",
-    address:       "Serving the Greater Austin Metro Area, TX",
+    ctaMode:       "form_phone" as CtaMode,
+    /** Opening hours per weekday as "HH:MM-HH:MM" (24h), or "closed". */
     hours: {
-      Monday:    "7:00AM–6:00PM",
-      Tuesday:   "7:00AM–6:00PM",
-      Wednesday: "7:00AM–6:00PM",
-      Thursday:  "7:00AM–6:00PM",
-      Friday:    "7:00AM–6:00PM",
-      Saturday:  "8:00AM–4:00PM",
-      Sunday:    "Emergency Only"
+      Monday:    "07:00-18:00",
+      Tuesday:   "07:00-18:00",
+      Wednesday: "07:00-18:00",
+      Thursday:  "07:00-18:00",
+      Friday:    "07:00-18:00",
+      Saturday:  "08:00-16:00",
+      Sunday:    "closed"
     },
+    /** True when urgent calls are answered outside opening hours. */
+    emergencyService: true,
     description: {
-      en: "Austin's trusted residential and commercial plumbing experts. Licensed, insured, and serving the greater Austin metro area since 2012 with same-day service, transparent pricing, and a 100% satisfaction guarantee.",
-      hr: "Pouzdani stručnjaci za vodoinstalaterstvo u Austinu. Licencirani, osigurani i u službi od 2012. s uslugom isti dan i transparentnim cijenama."
-    },
-    customerProblem: {
-      en: "dealing with leaks, clogs, and plumbing emergencies without knowing who to trust or what it will cost",
-      hr: "suočavanje s curenjem, začepljenjem i hitnim slučajevima bez znanja kome vjerovati ili što će koštati"
-    },
-    customerOutcome: {
-      en: "get the plumbing fixed fast, correctly, and at a fair price — with zero stress",
-      hr: "popraviti vodoinstalaterstvo brzo, ispravno i po pravednoj cijeni — bez stresa"
+      en: "Austin Pro Plumbing is a licensed plumbing company serving homes and businesses across the Austin metro area since 2012: drain cleaning, water heaters, leak detection and repair, with a written price before any work starts.",
+      hr: "Austin Pro Plumbing je licencirana vodoinstalaterska tvrtka koja od 2012. radi za kućanstva i tvrtke na širem području Austina: čišćenje odvoda, bojleri, otkrivanje i popravak curenja, uz pisanu cijenu prije početka radova."
     },
     cta: {
-      en: "Get a Free Estimate",
+      en: "Get a free estimate",
       hr: "Zatražite besplatnu procjenu"
     }
   },
 
   // ── Brand / Visual Identity ───────────────────────────────────────────────
-  // These values are injected as CSS custom properties at build time.
-  // EASIEST PATH: spread a niche theme preset from src/lib/themes.ts
-  // (home-services, medical, legal, beauty, real-estate, automotive,
-  //  construction, cleaning, landscaping, pet-care, fitness, education,
-  //  transportation, security, events, funeral, luxury)
-  // then override individual values if the brand needs it.
+  // Spread a niche preset from src/lib/themes.ts (home-services, medical, legal,
+  // beauty, real-estate, automotive, construction, cleaning, landscaping,
+  // pet-care, fitness, education, transportation, security, events, funeral,
+  // luxury), then override single values when the client has its own colours.
   brand: {
     ...themePreset("home-services"),
-    // Override any preset value here, e.g.:
-    // accent: "#0ea5e9",
-    // fontDisplay: "Sora",
 
-    // Logo text (used if no SVG logo is provided)
     logoText:      "Austin Pro Plumbing",
-    logoAccent:    "Pro",  // this word gets the accent color
+    /** Lucide-style icon name from src/components/Icon.astro used as the mark. */
+    logoIcon:      "wrench",
 
-    // ── Image Map ─────────────────────────────────────────────────────────
-    // Replace these with niche-appropriate Unsplash URLs or AI-generated images.
-    // Format: https://images.unsplash.com/photo-[ID]?auto=format&fit=crop&w=[W]&q=80
+    /**
+     * Photographs. Either a path inside src/assets/ ("demo/hero.jpg") or a full
+     * https:// URL. Local files and Unsplash/Wikimedia URLs are resized and
+     * re-encoded to AVIF/WebP at build time and served from this site.
+     * Use the client's own photographs wherever they exist.
+     */
     images: {
-      // Hero section backgrounds (used in heroSlides below)
-      hero1: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1920&q=80",
-      hero2: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80",
-      hero3: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1920&q=80",
-      // About / team section
-      about: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=80",
-      team:  "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=80",
-      // Process section background
-      process: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80",
-      // Final CTA section background
-      cta:   "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1920&q=80",
-      // OG / social sharing image
-      og:    "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=80",
-    }
+      hero:    "demo/soldering-copper-pipe.jpg",
+      about:   "demo/pipe-wrenches.jpg",
+      work:    "demo/plumber-under-kitchen-sink.jpg",
+      area:    "demo/austin-skyline.jpg",
+      cta:     "demo/pipe-wrenches.jpg",
+      og:      "demo/plumber-under-kitchen-sink.jpg"
+    },
+    /** One short credit line for the footer when stock or licensed photographs are used. */
+    imageCredit: "Photographs via Wikimedia Commons"
   },
+
+  // ── Homepage hero ─────────────────────────────────────────────────────────
+  hero: {
+    image:    "demo/soldering-copper-pipe.jpg",
+    imageAlt: {
+      en: "A propane torch soldering a joint on a copper water pipe",
+      hr: "Plamenik lemi spoj na bakrenoj vodovodnoj cijevi"
+    },
+    title: {
+      en: "Plumbers in Austin, Texas",
+      hr: "Vodoinstalateri u Austinu, Texas"
+    },
+    text: {
+      en: "Licensed plumbers serving the Austin metro area since 2012. Drain cleaning, water heaters and leak repair, with a written price before work starts.",
+      hr: "Licencirani vodoinstalateri na širem području Austina od 2012. Čišćenje odvoda, bojleri i popravak curenja, uz pisanu cijenu prije početka radova."
+    }
+  } satisfies Hero,
+
+  // ── Facts ─────────────────────────────────────────────────────────────────
+  // Short, checkable facts shown as a row under the hero and on inner pages.
+  // Only list what the business can prove. An empty array hides the row.
+  facts: [
+    { value: "2012",  label: { en: "Serving Austin since",      hr: "U Austinu od" } },
+    { value: "9",     label: { en: "Towns in our service area", hr: "Gradova u području rada" } },
+    { value: "24/7",  label: { en: "Emergency call-outs",       hr: "Hitne intervencije" } },
+    { value: "1 yr",  label: { en: "Warranty on labour",        hr: "Jamstvo na rad" } }
+  ] satisfies Fact[],
+
+  // ── How the business works ────────────────────────────────────────────────
+  // Three to five promises the business actually keeps, each one specific
+  // enough that a customer could hold you to it. These are the business's own
+  // claims: write only what is true of it.
+  commitments: [
+    {
+      title: { en: "The price is written down first", hr: "Cijena je unaprijed napisana" },
+      text:  { en: "After looking at the job we send the price by text or email. Work starts when you say yes, and the invoice matches that number.", hr: "Nakon pregleda posla cijenu šaljemo porukom ili e-poštom. Radovi počinju kad potvrdite, a račun odgovara toj cijeni." }
+    },
+    {
+      title: { en: "A two-hour arrival window", hr: "Dolazak unutar dva sata" },
+      text:  { en: "You get a two-hour window and a call when the plumber is on the way, so you are not kept waiting at home all day.", hr: "Dobivate termin od dva sata i poziv kad majstor krene, tako da ne čekate cijeli dan kod kuće." }
+    },
+    {
+      title: { en: "One year of warranty on labour", hr: "Godinu dana jamstva na rad" },
+      text:  { en: "If a repair we made fails within twelve months, we come back and fix it at no charge. Parts carry the manufacturer's warranty.", hr: "Ako popravak koji smo izveli zakaže unutar dvanaest mjeseci, vraćamo se i popravljamo bez naknade. Za dijelove vrijedi jamstvo proizvođača." }
+    },
+    {
+      title: { en: "The work area left clean", hr: "Čisto mjesto rada" },
+      text:  { en: "Floors are covered before work starts and old parts, packaging and water are taken away when it ends.", hr: "Podove prekrivamo prije početka, a stare dijelove, ambalažu i vodu odnosimo po završetku." }
+    }
+  ] satisfies Commitment[],
+
+  // ── Homepage questions ────────────────────────────────────────────────────
+  // Real questions customers ask, answered with this business's real answers.
+  // Shown on the homepage and the FAQ page, and marked up as FAQPage.
+  faq: [
+    {
+      question: { en: "How fast can a plumber get to me?", hr: "Koliko brzo vodoinstalater može doći?" },
+      answer:   { en: "For burst pipes and active leaks we send the nearest plumber straight away, at any hour. Everything else is booked into a two-hour window, usually the same or the next working day.", hr: "Kod puknutih cijevi i aktivnog curenja odmah šaljemo najbližeg majstora, u bilo koje doba. Sve ostalo dogovaramo u terminu od dva sata, obično isti ili sljedeći radni dan." }
+    },
+    {
+      question: { en: "Do you charge for an estimate?", hr: "Naplaćujete li procjenu?" },
+      answer:   { en: "No. Looking at the job and writing the price is free. You pay only for work you approve.", hr: "Ne. Pregled posla i pisana cijena su besplatni. Plaćate samo radove koje odobrite." }
+    },
+    {
+      question: { en: "Which towns do you cover?", hr: "Koja mjesta pokrivate?" },
+      answer:   { en: "Austin, Round Rock, Cedar Park, Georgetown, Pflugerville, Leander, Lakeway, Bee Cave and Buda.", hr: "Austin, Round Rock, Cedar Park, Georgetown, Pflugerville, Leander, Lakeway, Bee Cave i Buda." }
+    },
+    {
+      question: { en: "What should I do while I wait for an emergency call-out?", hr: "Što učiniti dok čekam hitnu intervenciju?" },
+      answer:   { en: "Close the main water valve, usually near the meter or where the supply enters the house, and switch off the water heater. Move anything valuable away from the water and take photos for your insurer.", hr: "Zatvorite glavni ventil, obično kod vodomjera ili na ulazu vode u kuću, i isključite bojler. Maknite vrijedne stvari od vode i fotografirajte štetu za osiguranje." }
+    }
+  ] satisfies FaqItem[],
+
+  // ── Reviews ───────────────────────────────────────────────────────────────
+  // Real, published reviews only, copied word for word from their source.
+  // While `items` is empty nothing about reviews or ratings is rendered and no
+  // rating markup is emitted. Never invent a review, a rating or a count.
+  reviews: {
+    source:     "Google",
+    profileUrl: "",
+    rating:     null,
+    count:      null,
+    items:      []
+  } as ReviewsConfig,
 
   // ── Analytics & Integrations ──────────────────────────────────────────────
   integrations: {
-    gtmId:                   "GTM-XXXXXXX",
+    gtmId:                   "",
     ga4MeasurementId:        "",
     clarityProjectId:        "",
-    /** Google Ads conversion send_to value, e.g. "AW-123456789/AbCdEfGhIj".
-     *  Leave empty to skip the conversion ping entirely. */
+    /** Google Ads conversion send_to value, e.g. "AW-123456789/AbCdEfGhIj". */
     googleAdsConversionId:   "",
     metaPixelId:             "",
     calendlyUrl:             "",
-    /** Zero-backend lead delivery via formsubmit.co — set the inbox that
-     *  should receive leads. Used when crmWebhookUrl is empty. NOTE: the
-     *  first submission triggers a one-time activation email from
-     *  formsubmit.co that must be confirmed before leads flow. */
-    formsubmitEmail:         "",
-    /** Custom CRM/webhook endpoint (takes priority over formsubmitEmail) */
+    /**
+     * Lead delivery, in priority order:
+     *   1. crmWebhookUrl  — POST JSON to your CRM, Zapier, Make or n8n endpoint
+     *   2. formsubmitEmail — formsubmit.co AJAX to this inbox (confirm the
+     *      one-time activation email before leads flow)
+     *   3. neither set    — the form opens the visitor's mail app addressed to
+     *      business.email; the site never claims a request was sent when it was not.
+     */
     crmWebhookUrl:           "",
+    formsubmitEmail:         "",
     reviewWidgetEmbedHtml:   "",
     googleMapEmbedUrl:       "",
+    /** Site verification tokens (the content="" value of each meta tag). */
+    googleSiteVerification:  "",
+    bingSiteVerification:    "",
+    /** Ask for consent before loading analytics. Required in the EU/UK. */
     requireCookieConsent:    false
   },
 
-  // ── Trust Signals ─────────────────────────────────────────────────────────
-  // Displayed in hero, why-us, and CTA sections
-  stats: {
-    yearsInBusiness: "12+",
-    jobsCompleted:   "4,800+",
-    averageRating:   "4.9",
-    responseTime:    "1",
-    satisfactionRate: "99%",
-    citiesServed:    "12+",
+  // ── AI & agents ───────────────────────────────────────────────────────────
+  // Content-Signal values written to robots.txt (contentsignals.org).
+  // search: listing in search results · aiInput: quoting in AI answers
+  // (AI Overviews, ChatGPT, Perplexity) · aiTrain: use as model training data.
+  ai: {
+    search:  true,
+    aiInput: true,
+    aiTrain: false
   },
 
   // ── Service Areas / Locations ─────────────────────────────────────────────
@@ -240,7 +296,6 @@ export const siteConfig = {
       id:     "austin",
       name:   "Austin",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1531218150217-54595bc2b934?auto=format&fit=crop&w=900&q=80",
       detail: "Central Austin neighborhoods, historic homes, and busy commercial corridors — all with unique plumbing challenges.",
       knowledge: "Austin is the state capital of Texas and home to over 1 million residents. The city features a mix of historic bungalows in neighborhoods like Hyde Park and Bouldin Creek, mid-century homes in South Austin, and modern high-rises downtown. Older properties often have cast-iron or galvanized steel pipes that require specialized care.",
       attractions: ["Texas State Capitol", "Sixth Street Entertainment District", "Barton Springs Pool", "South Congress Avenue"],
@@ -250,7 +305,6 @@ export const siteConfig = {
       id:     "round-rock",
       name:   "Round Rock",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=900&q=80",
       detail: "Fast-growing residential subdivisions and business parks north of Austin.",
       knowledge: "Round Rock is one of the fastest-growing cities in the United States, located just 20 miles north of Austin. The city is known for its master-planned communities, top-rated schools, and the Dell Technologies campus. Newer construction dominates, but the city also has a historic downtown district with older commercial properties.",
       attractions: ["Dell Diamond (Round Rock Express baseball)", "Old Settlers Park", "Round Rock Premium Outlets", "Brushy Creek Regional Trail"],
@@ -260,7 +314,6 @@ export const siteConfig = {
       id:     "cedar-park",
       name:   "Cedar Park",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80",
       detail: "Family homes, local shops, and suburban plumbing service requests.",
       knowledge: "Cedar Park is a suburban city northwest of Austin known for its family-friendly neighborhoods, strong school district, and rapidly expanding commercial corridor along US-183. The city has seen explosive growth over the past decade, with many homes built in the 2000s and 2010s now reaching the age where plumbing maintenance becomes important.",
       attractions: ["H-E-B Center at Cedar Park (AHL hockey arena)", "Brushy Creek Lake Park", "Twin Lakes Park", "Cedar Park Town Center"],
@@ -270,7 +323,6 @@ export const siteConfig = {
       id:     "georgetown",
       name:   "Georgetown",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=80",
       detail: "Historic properties, newer developments, and planned communities with diverse plumbing needs.",
       knowledge: "Georgetown is known as the 'Most Beautiful Town Square in Texas' and sits at the northern edge of the Austin metro. The city blends a charming Victorian-era downtown with large master-planned communities like Sun City Georgetown, one of the largest active-adult communities in the country. This mix of historic and modern properties creates diverse service needs.",
       attractions: ["Georgetown Town Square", "Inner Space Cavern", "Blue Hole Regional Park", "Lake Georgetown"],
@@ -280,7 +332,6 @@ export const siteConfig = {
       id:     "pflugerville",
       name:   "Pflugerville",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=900&q=80",
       detail: "Residential neighborhoods, rental homes, and small-business properties.",
       knowledge: "Pflugerville is a suburban city northeast of Austin that has grown significantly due to its proximity to major tech employers and relatively affordable housing. The city is predominantly residential, with a large number of rental properties and single-family homes built in the 1990s and 2000s.",
       attractions: ["Lake Pflugerville", "Pflugerville Community Library", "Stone Hill Town Center", "Typhoon Texas Waterpark"],
@@ -290,7 +341,6 @@ export const siteConfig = {
       id:     "leander",
       name:   "Leander",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=80",
       detail: "Rapidly expanding communities where reliable same-day scheduling matters.",
       knowledge: "Leander is one of the fastest-growing cities in Texas, located northwest of Austin along the MetroRail corridor. The city has transformed from a small rural community into a major suburban hub, with thousands of new homes built each year. Crystal Falls, Travisso, and Bryson are among the most well-known master-planned communities in the area.",
       attractions: ["Crystal Falls Golf Club", "Leander MetroRail Station", "Devine Lake Park", "Leander Activity Center"],
@@ -300,7 +350,6 @@ export const siteConfig = {
       id:     "lakeway",
       name:   "Lakeway",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=900&q=80",
       detail: "Lake-area homes and premium service expectations.",
       knowledge: "Lakeway is an affluent community on the shores of Lake Travis, west of Austin. The area is known for its luxury homes, golf courses, and waterfront properties. Many residences are built on rocky terrain, which presents unique challenges for plumbing installations and repairs. Homeowners in Lakeway typically expect premium service and fast response times.",
       attractions: ["Lake Travis", "Lakeway Resort and Spa", "Rough Hollow Yacht Club", "Lakeway City Park"],
@@ -310,7 +359,6 @@ export const siteConfig = {
       id:     "bee-cave",
       name:   "Bee Cave",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80",
       detail: "Residential and retail plumbing service calls west of Austin.",
       knowledge: "Bee Cave is a small city in the Texas Hill Country west of Austin, known for its upscale retail, luxury residential developments, and proximity to Lake Travis. The Hill Country terrain means many properties are built on limestone, which can complicate underground plumbing work. The Shops at the Galleria is a major commercial hub in the area.",
       attractions: ["The Shops at the Galleria", "Hamilton Pool Preserve (nearby)", "Barton Creek Greenbelt access", "Lake Travis Zipline Adventures"],
@@ -320,7 +368,6 @@ export const siteConfig = {
       id:     "buda",
       name:   "Buda",
       region: "Texas",
-      image:  "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80",
       detail: "Homes and local businesses south of the city.",
       knowledge: "Buda is a rapidly growing city south of Austin along the I-35 corridor. Once a quiet small town, Buda has become a popular destination for Austin commuters seeking more affordable housing. The city has a charming historic downtown and a growing number of master-planned communities. Many older homes in the area have aging plumbing infrastructure.",
       attractions: ["Buda City Park", "Garlic Festival (annual)", "Cabela's Buda", "Sunfield Community Park"],
@@ -334,12 +381,31 @@ export const siteConfig = {
       id:    "drain-cleaning",
       title: { en: "Drain Cleaning", hr: "Čišćenje odvoda" },
       short: { en: "Fast, effective drain cleaning for clogged sinks, showers, toilets, and main sewer lines.", hr: "Brzo i učinkovito čišćenje začepljenih odvoda za sudopere, tuševe, WC-e i glavne kanalizacijske vodove." },
-      image: "https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=900&q=80",
+      image: "demo/sink-basin-disposal.jpg",
+      intro: {
+        en: "Most blocked drains in Austin homes come from three things: grease in kitchen lines, hair and soap in bathroom traps, and tree roots in older clay sewer laterals. We clear the blockage with a cable machine or a hydro-jetter, then run a camera through the line when the clog keeps coming back, so you see the cause before deciding on a repair.",
+        hr: "Većina začepljenih odvoda u kućama nastaje iz tri razloga: masnoća u kuhinjskim cijevima, dlake i sapun u kupaonskim sifonima te korijenje u starijim glinenim kanalizacijskim priključcima. Začepljenje uklanjamo strojem sa sajlom ili visokotlačnim ispiranjem, a kod ponavljanja kroz cijev provlačimo kameru da prije popravka vidite uzrok."
+      },
+      priceFrom: { en: "from $149 for a single fixture", hr: "od 149 USD za jedan odvod" },
+      faq: [
+        {
+          question: { en: "Is chemical drain cleaner safe to use first?", hr: "Je li sigurno prvo upotrijebiti kemijsko sredstvo za odvode?" },
+          answer:   { en: "We advise against it. Caustic cleaners rarely clear a solid clog, can damage older pipes, and leave a line full of chemicals that the plumber then has to work in. A plunger or a hand snake is the safer first try.", hr: "Ne preporučujemo. Kaustična sredstva rijetko uklone čvrsto začepljenje, mogu oštetiti starije cijevi i ostavljaju cijev punu kemikalija u kojoj majstor zatim mora raditi. Sigurniji prvi pokušaj su gumeni zvon ili ručna sajla." }
+        },
+        {
+          question: { en: "When does a clog need a camera inspection?", hr: "Kada je za začepljenje potrebna inspekcija kamerom?" },
+          answer:   { en: "When the same drain blocks again within a few months, when several fixtures back up at once, or when sewage comes up in the lowest drain of the house. Those point to the main line, not a single trap.", hr: "Kada se isti odvod ponovno začepi unutar nekoliko mjeseci, kada se više odvoda začepi istodobno ili kada kanalizacija izbija na najnižem odvodu u kući. To upućuje na glavni vod, a ne na pojedini sifon." }
+        }
+      ],
       children: [
         {
           id:    "kitchen-drain-cleaning",
           title: { en: "Kitchen Drain Cleaning", hr: "Čišćenje kuhinjskog odvoda" },
           short: { en: "Grease, food buildup, and soap scum cleared fast from kitchen sink drains.", hr: "Brzo uklanjanje masnoće, ostataka hrane i sapunskog taloga iz kuhinjskih odvoda." },
+          body: {
+            en: "A kitchen drain blocks slowly. Fat poured down warm sets hard a few feet along the pipe, catches coffee grounds and rice, and narrows the line until the sink stands full.\n\nWe cable the line from the cleanout or through the trap, flush it with hot water, and check that the dishwasher branch and the disposal drain freely before leaving. Where the pipe is coated end to end, hydro-jetting scours the wall of the pipe instead of punching a hole through the clog.",
+            hr: "Kuhinjski odvod začepljuje se polako. Masnoća izlivena topla stvrdne se metar-dva niz cijev, zadržava talog kave i rižu te sužava cijev dok sudoper ne ostane pun.\n\nCijev čistimo sajlom kroz revizijski otvor ili sifon, ispiremo vrućom vodom i prije odlaska provjeravamo otječu li slobodno priključak perilice i drobilica. Kada je cijev obložena cijelom dužinom, visokotlačno ispiranje čisti stijenku cijevi umjesto da samo probije začepljenje."
+          },
           faq: [
             {
               question: { en: "How often should I clean my kitchen drain?", hr: "Koliko često trebam čistiti kuhinjski odvod?" },
@@ -365,7 +431,22 @@ export const siteConfig = {
       id:    "water-heater-services",
       title: { en: "Water Heater Services", hr: "Usluge bojlera" },
       short: { en: "Water heater installation, repair, and replacement for tank and tankless systems.", hr: "Ugradnja, popravak i zamjena bojlera za sustave s tankom i bez tanka." },
-      image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80",
+      image: "demo/tankless-water-heaters.jpg",
+      intro: {
+        en: "A tank water heater in Austin lasts eight to twelve years; the hard water here shortens that when the tank is never flushed. We repair what is worth repairing (thermostats, elements, gas valves, anode rods) and tell you plainly when replacement is the cheaper path. New tank and tankless units are installed with the permit and inspection the City of Austin requires.",
+        hr: "Bojler sa spremnikom traje osam do dvanaest godina; tvrda voda skraćuje taj vijek ako se spremnik nikada ne ispire. Popravljamo ono što se isplati popraviti (termostate, grijače, plinske ventile, anode) i jasno kažemo kada je zamjena jeftiniji put. Nove bojlere sa spremnikom i protočne uređaje ugrađujemo uz potrebne dozvole i pregled."
+      },
+      priceFrom: { en: "repairs from $189, replacement from $1,450 installed", hr: "popravci od 189 USD, zamjena od 1.450 USD s ugradnjom" },
+      faq: [
+        {
+          question: { en: "Should I repair or replace my water heater?", hr: "Trebam li popraviti ili zamijeniti bojler?" },
+          answer:   { en: "Repair it when it is under eight years old and the tank itself is dry. Replace it when the tank leaks, when rust shows in the hot water, or when the repair costs more than half of a new unit.", hr: "Popravite ga ako je mlađi od osam godina i sam spremnik ne curi. Zamijenite ga kada spremnik curi, kada se u toploj vodi pojavi hrđa ili kada popravak stoji više od polovice cijene novog uređaja." }
+        },
+        {
+          question: { en: "Is a tankless water heater worth it?", hr: "Isplati li se protočni bojler?" },
+          answer:   { en: "It suits households that run out of hot water or want the floor space back. It costs more to install, often needs a larger gas line, and must be descaled yearly in hard-water areas.", hr: "Odgovara kućanstvima kojima ponestaje tople vode ili koja žele osloboditi prostor. Ugradnja je skuplja, često traži veći plinski priključak, a u područjima s tvrdom vodom uređaj treba godišnje čistiti od kamenca." }
+        }
+      ],
       children: [
         {
           id:    "water-heater-repair",
@@ -391,7 +472,22 @@ export const siteConfig = {
       id:    "leak-detection-repair",
       title: { en: "Leak Detection & Repair", hr: "Otkrivanje i popravak curenja" },
       short: { en: "Advanced leak detection technology to find and fix hidden leaks before they cause serious damage.", hr: "Napredna tehnologija za otkrivanje i popravak skrivenih curenja prije nego uzrokuju ozbiljnu štetu." },
-      image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=80",
+      image: "demo/flexible-supply-hose.jpg",
+      intro: {
+        en: "Many Austin houses sit on a concrete slab with the water lines running underneath, so a leak can run for weeks before it shows as a warm patch of floor, a damp wall or a water bill that has doubled. We locate it with acoustic listening equipment and a thermal camera before opening anything, then repair the pipe or reroute it overhead.",
+        hr: "Mnoge kuće stoje na betonskoj ploči ispod koje prolaze vodovodne cijevi, pa curenje može trajati tjednima prije nego što se pokaže kao topla mrlja na podu, vlažan zid ili udvostručen račun za vodu. Mjesto curenja pronalazimo akustičnom opremom i termalnom kamerom prije bilo kakvog otvaranja, a zatim cijev popravljamo ili je preusmjeravamo kroz strop."
+      },
+      priceFrom: { en: "leak location from $295", hr: "lociranje curenja od 295 USD" },
+      faq: [
+        {
+          question: { en: "How do I check for a hidden leak myself?", hr: "Kako sam mogu provjeriti postoji li skriveno curenje?" },
+          answer:   { en: "Turn off every tap and appliance, then watch the water meter for fifteen minutes. If the dial moves, water is leaving the system somewhere.", hr: "Zatvorite sve slavine i uređaje, a zatim petnaest minuta promatrajte vodomjer. Ako se brojčanik pomiče, voda negdje izlazi iz sustava." }
+        },
+        {
+          question: { en: "Does homeowner insurance cover a slab leak?", hr: "Pokriva li osiguranje kuće curenje ispod ploče?" },
+          answer:   { en: "Policies usually pay for getting to the pipe and for the water damage, and usually not for the pipe repair itself. We give you photos and a written report to send with the claim.", hr: "Police obično pokrivaju pristup cijevi i štetu od vode, a obično ne i sam popravak cijevi. Dajemo vam fotografije i pisano izvješće za prijavu štete." }
+        }
+      ],
       children: [
         {
           id:    "slab-leak-detection",
@@ -421,7 +517,7 @@ export const siteConfig = {
       id:    "bathroom-plumbing",
       title: { en: "Bathroom Plumbing", hr: "Kupaonska vodoinstalacija" },
       short: { en: "Complete bathroom plumbing services including toilets, sinks, showers, and tubs.", hr: "Kompletne kupaonske vodoinstalaterske usluge uključujući WC-e, umivaonik, tuševe i kade." },
-      image: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=900&q=80",
+      image: "demo/bathroom-sink.jpg",
       children: [
         { id: "toilet-repair",        title: { en: "Toilet Repair",         hr: "Popravak WC-a"          }, short: { en: "Running, leaking, or clogged toilets fixed fast.", hr: "Brzi popravak WC-a koji curi, teče ili je začepljen." }, faq: [] },
         { id: "toilet-installation",  title: { en: "Toilet Installation",   hr: "Ugradnja WC-a"          }, short: { en: "New toilet supply and installation with proper sealing.", hr: "Nabava i ugradnja novog WC-a s pravilnim brtvljenjem." }, faq: [] },
@@ -435,7 +531,7 @@ export const siteConfig = {
       id:    "kitchen-plumbing",
       title: { en: "Kitchen Plumbing", hr: "Kuhinjska vodoinstalacija" },
       short: { en: "Kitchen sink, garbage disposal, dishwasher, and refrigerator line services.", hr: "Usluge kuhinjskog sudopera, drobilice otpada, perilice posuđa i priključka hladnjaka." },
-      image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=900&q=80",
+      image: "demo/filling-glass-at-kitchen-sink.jpg",
       children: [
         { id: "garbage-disposal",     title: { en: "Garbage Disposal",      hr: "Drobilica otpada"       }, short: { en: "Garbage disposal installation, repair, and replacement.", hr: "Ugradnja, popravak i zamjena drobilice otpada." }, faq: [] },
         { id: "kitchen-sink-repair",  title: { en: "Kitchen Sink Repair",   hr: "Popravak kuhinjskog sudopera" }, short: { en: "Leaks, clogs, and faucet repairs for kitchen sinks.", hr: "Popravak curenja, začepljenja i slavina kuhinjskog sudopera." }, faq: [] },
@@ -449,7 +545,7 @@ export const siteConfig = {
       id:    "sewer-services",
       title: { en: "Sewer Services", hr: "Kanalizacijske usluge" },
       short: { en: "Sewer line inspection, cleaning, repair, and replacement for residential and commercial properties.", hr: "Inspekcija, čišćenje, popravak i zamjena kanalizacijskih vodova za stambene i poslovne nekretnine." },
-      image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=900&q=80",
+      image: "demo/drain-inspection-access.jpg",
       children: [
         { id: "sewer-camera-inspection", title: { en: "Sewer Camera Inspection", hr: "Kamera inspekcija kanalizacije" }, short: { en: "Video inspection to diagnose sewer line problems without digging.", hr: "Video inspekcija za dijagnozu problema kanalizacijskog voda bez kopanja." }, faq: [] },
         { id: "sewer-line-repair",    title: { en: "Sewer Line Repair",     hr: "Popravak kanalizacijskog voda" }, short: { en: "Trenchless and traditional sewer line repair options.", hr: "Opcije popravka kanalizacijskog voda bez rovova i tradicionalne metode." }, faq: [] },
@@ -463,7 +559,7 @@ export const siteConfig = {
       id:    "outdoor-plumbing",
       title: { en: "Outdoor Plumbing", hr: "Vanjska vodoinstalacija" },
       short: { en: "Outdoor faucets, irrigation, sprinkler systems, and underground line services.", hr: "Vanjske slavine, navodnjavanje, sustavi za zalijevanje i podzemni vodovi." },
-      image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80",
+      image: "demo/pipes-with-valves.jpg",
       children: [
         { id: "outdoor-faucet-repair", title: { en: "Outdoor Faucet Repair", hr: "Popravak vanjske slavine" }, short: { en: "Leaking or broken outdoor hose bibs and spigots repaired.", hr: "Popravak propusnih ili pokvarenih vanjskih slavina i priključaka za crijevu." }, faq: [] },
         { id: "sprinkler-system",     title: { en: "Sprinkler System Plumbing", hr: "Vodoinstalacija sustava za zalijevanje" }, short: { en: "Backflow prevention and water supply for irrigation systems.", hr: "Zaštita od povrata i dovod vode za sustave navodnjavanja." }, faq: [] },
@@ -477,7 +573,7 @@ export const siteConfig = {
       id:    "commercial-plumbing",
       title: { en: "Commercial Plumbing", hr: "Komercijalna vodoinstalacija" },
       short: { en: "Commercial plumbing services for offices, restaurants, retail, and multi-unit properties.", hr: "Komercijalne vodoinstalaterske usluge za urede, restorane, maloprodaju i višestambene nekretnine." },
-      image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
+      image: "demo/water-heater-thermostat.jpg",
       children: [
         { id: "commercial-drain-cleaning", title: { en: "Commercial Drain Cleaning", hr: "Komercijalno čišćenje odvoda" }, short: { en: "High-capacity drain cleaning for restaurants, offices, and retail.", hr: "Čišćenje odvoda velikog kapaciteta za restorane, urede i maloprodaju." }, faq: [] },
         { id: "commercial-water-heater",   title: { en: "Commercial Water Heaters", hr: "Komercijalni bojleri"         }, short: { en: "Commercial water heater installation and service for businesses.", hr: "Ugradnja i servis komercijalnih bojlera za poslovne objekte." }, faq: [] },
@@ -488,35 +584,6 @@ export const siteConfig = {
       ]
     }
   ] satisfies ServiceItem[],
-
-  // ── Hero Slides ───────────────────────────────────────────────────────────
-  heroSlides: [
-    {
-      image:         "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1920&q=80",
-      title:         { en: "Austin's Most Trusted Plumbers", hr: "Najpouzdaniji vodoinstalateri u Austinu" },
-      text:          { en: "Licensed, insured, and serving Austin since 2012. Same-day service, upfront pricing, and a 100% satisfaction guarantee on every job.", hr: "Licencirani, osigurani i u službi Austina od 2012. Usluga isti dan, transparentne cijene i 100% jamstvo zadovoljstva." },
-      primaryText:   { en: "Get a Free Estimate", hr: "Zatražite besplatnu procjenu" },
-      primaryHref:   "contact",
-      secondaryText: { en: "Call (512) 555-0192", hr: "Pozovite (512) 555-0192" },
-      secondaryHref: "tel:+15125550192"
-    },
-    {
-      image:         "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1920&q=80",
-      title:         { en: "Drain Cleaning & Leak Repair", hr: "Čišćenje odvoda i popravak curenja" },
-      text:          { en: "From clogged drains to hidden slab leaks, our licensed plumbers diagnose and fix the problem fast — with no hidden fees.", hr: "Od začepljenih odvoda do skrivenih curenja, naši licencirani vodoinstalateri brzo dijagnosticiraju i popravljaju problem." },
-      primaryText:   { en: "Schedule Service", hr: "Zakažite uslugu" },
-      primaryHref:   "contact",
-      secondaryText: { en: "View All Services", hr: "Pogledajte sve usluge" },
-      secondaryHref: "drain-cleaning"
-    },
-    {
-      image:         "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1920&q=80",
-      title:         { en: "Serving All of Austin Metro", hr: "Servisiramo cijelo područje Austina" },
-      text:          { en: "From Round Rock to Buda, Cedar Park to Bee Cave — our team covers the entire Austin metro area with the same fast, professional service.", hr: "Od Round Rocka do Bude, Cedar Parka do Bee Cavea — naš tim pokriva cijelo područje Austina." },
-      primaryText:   { en: "View Service Areas", hr: "Pogledajte servisna područja" },
-      primaryHref:   "service-area"
-    }
-  ] satisfies HeroSlide[],
 
   // ── Blog Categories ───────────────────────────────────────────────────────
   blogCategories: [

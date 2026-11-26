@@ -1,21 +1,27 @@
 {
   "name": "local-seo-rank-rent-boilerplate",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node scripts/postbuild.mjs && node scripts/verify.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "setup": "node scripts/setup.mjs"
+    "fonts": "node scripts/fonts.mjs --force",
+    "setup": "node scripts/setup.mjs",
+    "switch": "node scripts/switch-config.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",
     "@astrojs/mdx": "^3.1.9",
-    "@tailwindcss/vite": "^4.3.0",
     "astro": "^4.16.18",
-    "tailwindcss": "^4.3.0",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "esbuild": "^0.21.5",
+    "hast-util-from-html": "^2.0.3"
+  },
+  "engines": {
+    "node": ">=20.11"
   }
 }

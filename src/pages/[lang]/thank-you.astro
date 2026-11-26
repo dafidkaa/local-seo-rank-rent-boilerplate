@@ -1,10 +1,55 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { siteConfig, type Locale } from "@/site.config";
-import { localizedPath } from "@/lib/routes";
+import { siteConfig } from "@/site.config";
+import { localizedPath, telHref } from "@/lib/routes";
 import { seo } from "@/lib/seo";
-export function getStaticPaths() { return siteConfig.locales.map((locale) => ({ params: { lang: locale.code } })); }
-const locale = Astro.params.lang as Locale;
-const pageSeo = seo({ locale, path: "thank-you", title: `Thank You | ${siteConfig.business.name}`, description: "Thank you for your request.", noindex: true });
+import { baseVars } from "@/lib/content";
+import { ui } from "@/i18n";
+
+export function getStaticPaths() {
+  return siteConfig.locales.map((locale) => ({ params: { lang: locale.code } }));
+}
+
+const locale = Astro.params.lang as string;
+const vars = baseVars(locale);
+const meta = seo({ locale, path: "thank-you", title: ui("thankYou.title", locale, vars), description: ui("thankYou.body", locale, vars), noindex: true });
 ---
-<BaseLayout seo={pageSeo}><section class="section section-light"><div class="container" style="max-width:760px"><h1>Thank You</h1><p>Your request has been received. Replace the form action with your CRM or server endpoint when you connect lead delivery.</p><a class="button button-primary" href={localizedPath(locale)}>Back Home</a></div></section></BaseLayout>
+
+<BaseLayout seo={meta}>
+  <section class="section notice">
+    <div class="container container-narrow">
+      <h1>{ui("thankYou.heading", locale)}</h1>
+      <p>{ui("thankYou.body", locale, vars)}</p>
+      <div class="notice-actions">
+        <a class="btn btn-primary" href={localizedPath(locale)}>{ui("thankYou.back", locale)}</a>
+        {siteConfig.business.phone && <a class="btn btn-outline" href={telHref(siteConfig.business.phone)}>{siteConfig.business.phone}</a>}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notice {
+    min-height: 60svh;
+    display: grid;
+    align-items: center;
+  }
+  .notice .container {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .notice h1 {
+    font-size: var(--text-3xl);
+  }
+  .notice p {
+    font-size: var(--text-lg);
+  }
+  .notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  :global(html[data-nav="overlay"]) .notice {
+    padding-top: calc(var(--header-h) + 3rem);
+  }
+</style>

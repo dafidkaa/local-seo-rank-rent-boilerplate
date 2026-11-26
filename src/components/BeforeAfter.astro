@@ -1,4 +1,5 @@
 ---
+import { plainSrc } from "@/lib/images";
 /**
  * BeforeAfter — draggable before/after comparison slider
  * ======================================================
@@ -18,16 +19,15 @@ const { before, after, beforeLabel = "Before", afterLabel = "After", title, eyeb
 ---
 <section class="ba-section section" aria-label={title ?? `${beforeLabel} / ${afterLabel}`}>
   <div class="container">
-    {(title || eyebrow) && (
-      <div class="section-header center">
-        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    {title && (
+      <div class="section-head">
         {title && <h2>{title}</h2>}
       </div>
     )}
-    <div class="ba-wrap" data-ba data-reveal>
-      <img class="ba-img ba-img--after" src={after.src} alt={after.alt} width="1200" height="675" loading="lazy" decoding="async" />
+    <div class="ba-wrap" data-ba>
+      <img class="ba-img ba-img--after" src={plainSrc(after.src)} alt={after.alt} width="1200" height="675" loading="lazy" decoding="async" />
       <div class="ba-before-clip" data-ba-clip>
-        <img class="ba-img ba-img--before" src={before.src} alt={before.alt} width="1200" height="675" loading="lazy" decoding="async" />
+        <img class="ba-img ba-img--before" src={plainSrc(before.src)} alt={before.alt} width="1200" height="675" loading="lazy" decoding="async" />
       </div>
       <div class="ba-handle" data-ba-handle aria-hidden="true">
         <span class="ba-handle-circle">

@@ -1,296 +1,164 @@
 ---
-/**
- * FinalCta — Full-bleed photo CTA section with floating form card
- * Split: compelling copy left, premium form card right
- * Premium: layered overlay, trust icons, phone CTA block
- */
 import EstimateForm from "@/components/EstimateForm.astro";
-import { siteConfig, type Locale } from "@/site.config";
+import Icon from "@/components/Icon.astro";
+import { siteConfig } from "@/site.config";
+import { telHref, t } from "@/lib/routes";
+import { hoursRows } from "@/lib/hours";
+import { baseVars } from "@/lib/content";
 import { ui } from "@/i18n";
-import { t, localizedPath } from "@/lib/routes";
 
 interface Props {
-  locale: Locale;
+  locale: string;
   title?: string;
   text?: string;
   service?: string;
+  city?: string;
+  heading?: string;
+  subheading?: string;
 }
-
-const { locale, title, text, service = "" } = Astro.props;
-
-const serviceName = t(siteConfig.business.primaryService, locale);
-const heading = title ?? ui("cta.heading", locale).replace("{service}", serviceName);
-const body    = text  ?? ui("cta.subheading", locale)
-  .replace("{service}", serviceName)
-  .replace("{city}", siteConfig.business.city);
-
-const trustPoints = [
-  ui("cta.trust1", locale),
-  ui("cta.trust2", locale),
-  ui("cta.trust3", locale),
-];
+const { locale, service } = Astro.props;
+const business = siteConfig.business;
+const serviceName = t(business.primaryService, locale);
+const vars = { ...baseVars(locale), city: Astro.props.city ?? business.city };
+const title = Astro.props.title ?? Astro.props.heading ?? ui("cta.heading", locale, vars);
+const text = Astro.props.text ?? Astro.props.subheading ?? ui("cta.subheading", locale, vars);
+const showPhone = business.ctaMode !== "form_email" && business.ctaMode !== "email_only" && Boolean(business.phone);
+const hours = hoursRows(locale, ui("hours.closed", locale));
 ---
 
-<section class="fcta" aria-labelledby="fcta-heading">
-  <!-- Background photo + overlays -->
-  <div class="fcta-bg" aria-hidden="true">
-    <img
-      src={siteConfig.brand.images.cta}
-      alt=""
-      role="presentation"
-      class="fcta-bg-img"
-      width="1920"
-      height="700"
-      loading="lazy"
-      decoding="async"
-    />
-    <!-- Dual overlay: dark base + brand color gradient -->
-    <div class="fcta-overlay-base"></div>
-    <div class="fcta-overlay-brand"></div>
-  </div>
-
-  <div class="container">
-    <div class="fcta-grid">
-      <!-- Left: Copy -->
-      <div class="fcta-copy">
-        <p class="eyebrow" style="color:var(--brand-accent)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-          {ui("cta.eyebrow", locale)}
-        </p>
-
-        <h2 id="fcta-heading" class="fcta-heading">{heading}</h2>
-        <p class="fcta-body">{body}</p>
-
-        <!-- Trust list -->
-        <ul class="fcta-trust-list" role="list">
-          {trustPoints.map((point) => (
-            <li class="fcta-trust-item">
-              <span class="fcta-trust-icon" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              </span>
-              {point}
-            </li>
-          ))}
-        </ul>
-
-        <!-- Phone block -->
-        <a
-          href={`tel:${siteConfig.business.phone}`}
-          class="fcta-phone-block"
-          aria-label={`Call us at ${siteConfig.business.phone}`}
-        >
-          <div class="fcta-phone-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
-          </div>
-          <div>
-            <div class="fcta-phone-label">{ui("cta.callLabel", locale)}</div>
-            <div class="fcta-phone-number">{siteConfig.business.phone}</div>
-          </div>
+<section class="section final-cta on-band" id="estimate" aria-labelledby="final-cta-heading">
+  <div class="container final-cta-layout">
+    <div class="final-cta-copy">
+      <h2 id="final-cta-heading">{title}</h2>
+      <p class="final-cta-text">{text}</p>
+      {showPhone && (
+        <a href={telHref(business.phone)} class="final-cta-phone">
+          <Icon name="phone" size={22} />
+          <span>
+            <small>{ui("cta.callLabel", locale)}</small>
+            {business.phone}
+          </span>
         </a>
-      </div>
-
-      <!-- Right: Form card -->
-      <div class="fcta-form-wrap">
-        <div class="fcta-form-header">
-          <h3 class="fcta-form-title">{ui("cta.formTitle", locale)}</h3>
-          <p class="fcta-form-sub">{ui("cta.formSub", locale)}</p>
-        </div>
-        <EstimateForm locale={locale} service={service} variant="inline" />
-      </div>
+      )}
+      <dl class="final-cta-hours">
+        {hours.map((row) => (
+          <div>
+            <dt>{row.label}</dt>
+            <dd>{row.text}</dd>
+          </div>
+        ))}
+        {business.emergencyService && (
+          <div>
+            <dt>{ui("hours.emergencyLabel", locale)}</dt>
+            <dd>{ui("hours.emergencyValue", locale)}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+    <div class="final-cta-form">
+      <h3>{ui("cta.formTitle", locale, { service: serviceName })}</h3>
+      <p>{ui("cta.formSub", locale)}</p>
+      <EstimateForm locale={locale} id="cta" service={service} />
     </div>
   </div>
 </section>
 
 <style>
-  .fcta {
-    position: relative;
-    isolation: isolate;
-    padding-block: clamp(72px, 10vw, 120px);
-    overflow: hidden;
-  }
-
-  /* Background */
-  .fcta-bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
-  .fcta-bg-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-  .fcta-overlay-base {
-    position: absolute;
-    inset: 0;
-    background: color-mix(in srgb, var(--brand-secondary) 86%, black);
-    opacity: 0.92;
-  }
-  .fcta-overlay-brand {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(820px 420px at 12% -10%, var(--accent-glow), transparent 55%),
-      linear-gradient(135deg, color-mix(in srgb, var(--brand-primary) 55%, transparent) 0%, transparent 70%);
-  }
-
-  /* Grid */
-  .fcta-grid {
+  .final-cta-layout {
     display: grid;
-    grid-template-columns: 1fr 480px;
-    gap: clamp(40px, 6vw, 80px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
     align-items: start;
   }
-
-  /* Copy */
-  .fcta-copy { color: white; }
-
-  .fcta-heading {
-    font-size: clamp(1.875rem, 3.5vw, 2.75rem);
-    font-weight: 800;
-    color: white;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    margin: 0 0 16px;
-    text-wrap: balance;
+  .final-cta-copy {
+    display: grid;
+    gap: 1.5rem;
   }
-
-  .fcta-body {
-    font-size: 1.0625rem;
-    color: rgba(255,255,255,.75);
-    line-height: 1.7;
-    margin: 0 0 28px;
-    max-width: 52ch;
-  }
-
-  /* Trust list */
-  .fcta-trust-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin: 0 0 32px;
-  }
-
-  .fcta-trust-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.9375rem;
-    color: rgba(255,255,255,.85);
-    font-weight: 500;
-  }
-
-  .fcta-trust-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--brand-accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: #0f172a;
-  }
-
-  /* Phone block */
-  .fcta-phone-block {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px 20px;
-    background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: var(--radius-lg);
-    text-decoration: none;
-    transition: background 200ms ease, border-color 200ms ease;
-    backdrop-filter: blur(4px);
-  }
-  .fcta-phone-block:hover {
-    background: rgba(255,255,255,.14);
-    border-color: rgba(255,255,255,.3);
-  }
-  .fcta-phone-block:focus-visible {
-    outline: 2px solid var(--brand-accent);
-    outline-offset: 3px;
-    border-radius: var(--radius-lg);
-  }
-
-  .fcta-phone-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--brand-accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: #0f172a;
-  }
-
-  .fcta-phone-label {
-    font-size: 0.8125rem;
-    color: rgba(255,255,255,.65);
-    font-weight: 500;
-    margin-bottom: 2px;
-  }
-
-  .fcta-phone-number {
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 800;
-    color: white;
-    letter-spacing: -0.02em;
-  }
-
-  /* Form card */
-  .fcta-form-wrap {
-    background: white;
-    border-radius: var(--radius-xl);
-    box-shadow: 0 24px 64px rgba(0,0,0,.35);
-    overflow: hidden;
-  }
-
-  .fcta-form-header {
-    background: var(--brand-primary);
-    padding: 24px 32px 20px;
-  }
-
-  .fcta-form-title {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: white;
-    margin: 0 0 4px;
-    letter-spacing: -0.02em;
-  }
-
-  .fcta-form-sub {
-    font-size: 0.875rem;
-    color: rgba(255,255,255,.65);
-    margin: 0;
-    max-width: none;
+  .final-cta-text {
+    font-size: var(--text-lg);
     line-height: 1.5;
   }
-
-  /* Form inside the card */
-  .fcta-form-wrap :global(.estimate-form) {
-    padding: 28px 32px 28px;
+  .final-cta-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    justify-self: start;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--on-band);
   }
-
-  /* Responsive */
-  @media (max-width: 1024px) {
-    .fcta-grid {
-      grid-template-columns: 1fr;
-    }
-    .fcta-form-wrap {
-      max-width: 560px;
-    }
+  .final-cta-phone :global(svg) {
+    color: var(--accent-on-band);
   }
-
-  @media (max-width: 640px) {
-    .fcta-form-wrap { max-width: 100%; }
-    .fcta-form-header { padding: 20px 24px 16px; }
-    .fcta-form-wrap :global(.estimate-form) { padding: 20px 24px 24px; }
+  .final-cta-phone span {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .final-cta-phone small {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--on-band-muted);
+  }
+  .final-cta-phone:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .final-cta-phone:hover small {
+    text-decoration: none;
+  }
+  .final-cta-hours {
+    display: grid;
+    gap: 0;
+    max-width: 24rem;
+    border-top: 1px solid var(--band-line);
+    font-variant-numeric: tabular-nums;
+  }
+  .final-cta-hours > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--band-line);
+    font-size: var(--text-sm);
+  }
+  .final-cta-hours dt {
+    color: var(--on-band-muted);
+  }
+  .final-cta-form {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--brand-light);
+    border-radius: var(--radius-2xl);
+    --ink: var(--brand-dark);
+    --ink-muted: color-mix(in srgb, var(--brand-dark) 72%, var(--brand-light));
+    --ink-subtle: color-mix(in srgb, var(--brand-dark) 58%, var(--brand-light));
+    --line: color-mix(in srgb, var(--brand-dark) 14%, var(--brand-light));
+    --line-strong: color-mix(in srgb, var(--brand-dark) 28%, var(--brand-light));
+    --surface: color-mix(in srgb, var(--brand-light) 35%, white);
+    --link: var(--brand-primary);
+    --focus: var(--brand-primary);
+    color: var(--ink);
+  }
+  .final-cta-form :global(:focus-visible) {
+    outline-color: var(--brand-primary);
+  }
+  .final-cta-form h3 {
+    font-size: var(--text-xl);
+    color: var(--ink);
+  }
+  .final-cta-form > p {
+    margin: 0.5rem 0 1.5rem;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 56rem) {
+    .final-cta-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

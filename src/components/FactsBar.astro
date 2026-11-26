@@ -1,0 +1,52 @@
+---
+import { siteConfig } from "@/site.config";
+import { t } from "@/lib/routes";
+
+interface Props {
+  locale: string;
+  tone?: "band" | "plain";
+}
+const { locale, tone = "plain" } = Astro.props;
+const facts = siteConfig.facts.map((fact) => ({ value: fact.value, label: t(fact.label, locale) }));
+---
+{facts.length > 0 && (
+  <div class:list={["facts-bar", tone === "band" && "on-band"]}>
+    <dl class="container facts-bar-list">
+      {facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+)}
+
+<style>
+  .facts-bar {
+    border-block: 1px solid var(--line);
+  }
+  .facts-bar-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1.5rem 2.5rem;
+    padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+  .facts-bar-list > div {
+    display: grid;
+    gap: 0.25rem;
+  }
+  dt {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+  dd {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+</style>

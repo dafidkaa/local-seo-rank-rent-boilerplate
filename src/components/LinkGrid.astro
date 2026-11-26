@@ -1,0 +1,86 @@
+---
+import Icon from "@/components/Icon.astro";
+
+interface Props {
+  items: Array<{ label: string; href: string; note?: string }>;
+  columns?: 2 | 3 | 4;
+}
+const { items, columns = 3 } = Astro.props;
+---
+
+<ul class="link-grid" style={`--cols:${columns}`}>
+  {items.map((item) => (
+    <li>
+      <a href={item.href}>
+        <span class="link-grid-text">
+          <span class="link-grid-label">{item.label}</span>
+          {item.note && <span class="link-grid-note">{item.note}</span>}
+        </span>
+        <Icon name="arrow-right" size={18} />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .link-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    border-top: 1px solid var(--line-strong);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    transition: color var(--transition-fast);
+  }
+  .link-grid-text {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .link-grid-label {
+    font-weight: 600;
+  }
+  .link-grid-note {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+  a :global(svg) {
+    flex: none;
+    color: var(--ink-subtle);
+    transition: transform var(--transition-base), color var(--transition-fast);
+  }
+  a:hover :global(svg) {
+    transform: translateX(4px);
+    color: var(--ink);
+  }
+  a:hover .link-grid-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+  @media (max-width: 64rem) {
+    .link-grid {
+      grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 36rem) {
+    .link-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a :global(svg) {
+      transition: none;
+    }
+    a:hover :global(svg) {
+      transform: none;
+    }
+  }
+</style>
