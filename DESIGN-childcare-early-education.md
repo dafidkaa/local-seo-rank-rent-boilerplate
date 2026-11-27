@@ -1,41 +1,38 @@
-# DESIGN BRIEF — Childcare & Early Education
+# Design brief — Childcare and early education
 
-> **Wired in code:** `themePreset("education")` -> indigo #4338ca / warm yellow #f59e0b | Plus Jakarta Sans + Inter | round corners, gradient CTAs, solid nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("education")` -> primary #1b4f8f, accent #f2b01e | Lexend + Source Sans 3 | radius `round`, nav `solid`, hero `split`.
+> No dedicated preset. Closest: `education`. For a setting for under-fives, override `fontDisplay: "Nunito"`, `fontBody: "Nunito Sans"` and `displayWeight: 800` (the pair the `pet-care` preset uses) for a rounder face.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Sunlit, safe, gently playful. Premium here means calm colors and visible care, not cartoon chaos.
+Sunlit, safe, gently playful. Calm colours and visible care, not cartoon chaos.
 
 ## Palette & accent discipline
-Preset palette: indigo #4338ca / warm yellow #f59e0b. Yellow as sunshine moments — CTAs and small shapes. Indigo softened with extra tints; round everything.
+Preset palette: school blue #1b4f8f and pencil yellow #f2b01e on a cool paper #f5f7fb. Yellow is for the main action and small marks. The round radius softens everything else.
 
 ## Typography
-Preset pairing: **Plus Jakarta Sans + Inter** (weights wired automatically).
-Optional premium upgrade: **Soft Rounded — Varela Round + Nunito Sans** — set `fontDisplay`/`fontBody` AND
-`fontsHref: "https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito+Sans:wght@400;600;700;800&display=swap"` (this family set needs an explicit URL).
+Preset fonts: **Lexend** for headings (weight 600) and **Source Sans 3** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero — bright playroom or craft close-up, warm H1, Schedule-a-Visit CTA. Solid nav.
-- Primary CTA: **"Schedule a Visit"** | Secondary: **"Ask About Enrollment"**
-- Form strategy: **standard — embedded hero/contact forms plus popup CTAs on inner pages**
+Split hero: copy on the light ground beside a bright playroom or a craft-table close-up with no identifiable child. Solid header with the utility bar.
+- `hero.title`: "Nursery in <city>" or "Preschool in <city>". `hero.text`: a hard fact, such as the ages taken or the opening hours.
+- Main action (`business.cta`): "Schedule a visit". Second action: the phone number.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) for visits and enrolment.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a nursery the weight goes on the rooms and age groups, the daily routine and the safety facts.
 
-## Signature sections (build these well)
-1. Day-in-the-life timeline — morning to pickup, with photos per block
-2. Safety & staff panel — ratios, certifications, security (real, specific)
-3. Rooms/ages grid — per-age-group cards with capacity chips
-4. Enrollment steps + waitlist honesty
+## Signature sections (put the real content here)
+1. Rooms or age groups as services: each `intro` gives the ages, the group size, the staff ratio and the day from drop-off to pickup.
+2. Process steps rewritten as enrolment: visit, offer or waiting list, settling in, first day. Be honest about the waiting list.
+3. `facts` and `commitments`: registration number (`licenseNumber`), staff ratios, door security, meals. Real and specific.
+4. `gallery` of the rooms and the outdoor area, without children's faces. Sample menus and schedules go in the service `intro` or a blog post.
 
 ## Imagery direction
-Bright playrooms, craft-table close-ups (hands, paint, blocks), outdoor play equipment, reading corners. Children's faces minimal/oblique — privacy first.
+Bright playrooms, craft-table close-ups (hands, paint, blocks), outdoor play equipment, reading corners. Children's faces minimal or oblique: privacy first.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "kindergarten playroom bright"
 - "children painting hands closeup"
 - "wooden toys montessori shelf"
@@ -43,17 +40,17 @@ Bright playrooms, craft-table close-ups (hands, paint, blocks), outdoor play equ
 - "reading corner kids books"
 - "teacher helping child craft"
 
-**Never:** identifiable children's faces (privacy), clip-art rainbows, chaotic mess.
+**Never:** identifiable children's faces, clip-art rainbows, chaotic mess.
 
 ## Copy tone
-Parent-to-parent warmth with administrator precision (hours, ratios, menus).
+Parent-to-parent warmth with an administrator's precision: hours, ratios, menus.
 
 ## Do
-- Soft Rounded font pairing fits if the brand skews younger
-- Generous tints of accent-light for section backgrounds
-- Show real daily schedules and food menus
+- Show the real daily schedule and the real menu
+- Keep the split hero and the light grounds: sunlit, not saturated
+- State the inspection or registration status exactly as issued
 
 ## Don't
-- Comic fonts and primary-color riots
-- Stock kids pointing at camera
-- Vague safety claims — specifics or silence
+- A child's face without the parents' written consent, or stock children presented as the setting's own
+- Vague safety claims: specifics or silence
+- An inspection rating that is out of date, or comic fonts and primary-colour riots

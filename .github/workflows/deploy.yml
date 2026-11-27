@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       site:
-        description: "Site config to deploy (a name from configs/, e.g. plumbing-austin)"
-        required: true
-        default: "plumbing-austin"
+        description: "Config from configs/ to deploy (leave empty to deploy src/site.config.ts as committed)"
+        required: false
+        default: ""
 
 jobs:
   deploy:
@@ -35,8 +35,9 @@ jobs:
       - run: npm ci
 
       - name: Switch site config
+        if: ${{ github.event.inputs.site != '' }}
         env:
-          SITE: ${{ github.event.inputs.site || 'plumbing-austin' }}
+          SITE: ${{ github.event.inputs.site }}
         run: node scripts/switch-config.mjs "$SITE"
 
       - name: Build site

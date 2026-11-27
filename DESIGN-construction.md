@@ -1,39 +1,37 @@
-# DESIGN BRIEF — Construction (Builders / Renovation / Excavation)
+# Design brief — Construction (builders, renovation, excavation)
 
-> **Wired in code:** `themePreset("construction")` -> warm gray #292524 / safety orange #ea580c | Outfit + Inter | sharp corners, gradient CTAs, solid nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("construction")` -> primary #2a2724, accent #e2591a | Bricolage Grotesque + Hanken Grotesk | radius `sharp`, nav `solid`, hero `photo`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Robust, organized, proud of the dirt. Strong grids, safety-orange punctuation, golden-hour steel.
+Solid, organised, proud of the dirt. Strong grids, safety-orange punctuation, steel in low sun.
 
 ## Palette & accent discipline
-Preset palette: warm gray #292524 / safety orange #ea580c. Safety orange for CTAs, progress numerals, and the hard-hat moments of the UI. Warm gray does the heavy lifting.
+Preset palette: concrete #2a2724 and safety orange #e2591a on a warm paper #f5f3ef. Orange is for the main action and small marks (the step numbers). Concrete does the heavy lifting.
 
 ## Typography
-Preset pairing: **Outfit + Inter** (weights wired automatically).
+Preset fonts: **Bricolage Grotesque** for headings (weight 700) and **Hanken Grotesk** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero + embedded bid-request form — construction buyers are high-intent. Solid nav.
-- Primary CTA: **"Request a Bid"** | Secondary: **"View Our Projects"**
-- Form strategy: **standard — embedded hero/contact forms plus popup CTAs on inner pages**
+Photo hero: one photograph of the client's own site or finished project. Solid header with the utility bar.
+- `hero.title`: "Builders in <city>" or "Home renovation in <city>". `hero.text`: a hard fact, such as the year founded or the licence.
+- Main action (`business.cta`): "Request a quote". Second action: the phone number.
+- Every estimate button opens the form dialog; the same form closes each page and sits on the contact page.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a builder the weight goes on photographs of finished work and on the scope, timeline and cost drivers of each service.
 
-## Signature sections (build these well)
-1. Project portfolio grid with category filter chips (residential/commercial/civil)
-2. Capabilities & equipment list — flat icon rows, not cards
-3. Milestone timeline on about: founded to landmark projects (real ones)
-4. Safety/compliance trust panel — certifications only if real
+## Signature sections (put the real content here)
+1. `gallery` on each service: six or more photographs of completed projects, all the client's own. This is the proof.
+2. Service `intro`: scope, typical timeline, and what drives the cost, in that order.
+3. `facts` and the about page: year founded, licence, insurance. Project counts only when the client has counted them.
+4. `commitments`: site safety, a written schedule, payment stages, cleanup. Case studies go in blog posts with the area, dates and scope.
 
 ## Imagery direction
-Golden-hour sites, steel and concrete texture, drone topdowns, crews in PPE mid-task.
+Sites in low sun, steel and concrete texture, drone top-downs, crews in PPE mid-task.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "construction site golden hour crane"
 - "concrete pouring closeup"
 - "steel structure beams sky"
@@ -41,17 +39,17 @@ Golden-hour sites, steel and concrete texture, drone topdowns, crews in PPE mid-
 - "construction worker welding sparks"
 - "architectural framing timber site"
 
-**Never:** hard-hat boardroom stock, pristine gloves that never worked.
+**Never:** hard-hat boardroom stock, pristine gloves that never worked, another builder's project.
 
 ## Copy tone
-Foreman-direct. Scope, timeline, budget — in that order.
+Foreman-direct. Scope, timeline, budget, in that order.
 
 ## Do
-- Gallery section is the proof engine — 6+ images on service pages
-- Use the cost-factors block; bids start with honest variables
-- Bold stats: projects delivered, m2 built, years
+- Let the gallery carry the proof: real projects, wide photographs
+- State the cost variables honestly in `intro` and `faq`; a quote starts with them
+- Keep the weight of the preset: dark band, sharp corners, heavy display face
 
 ## Don't
 - Yellow-and-black hazard stripes as decoration
-- Vague quality-is-our-priority filler — show, do not claim
-- Light, airy styling — this brand has weight
+- "Quality is our priority" filler: show the work
+- Certifications, insurance cover or project counts that cannot be documented, or renders shown as completed work

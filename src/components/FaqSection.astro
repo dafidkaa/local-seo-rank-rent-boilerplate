@@ -10,19 +10,20 @@ interface Props {
   title: string;
   lead?: string;
   group?: string;
+  /** Items to mark up as FAQPage. Defaults to all visible items; pass [] for none. */
+  schemaItems?: FaqItem[];
   emitSchema?: boolean;
   tone?: "plain" | "sunk";
-  eyebrow?: string;
-  locale?: string;
 }
 const { items: itemsProp, faqs: faqsProp, title, lead, group = "faq", emitSchema = true, tone = "plain" } = Astro.props;
 const items: FaqItem[] = itemsProp ?? (faqsProp ?? []).map((f: any) => (f.q ? f : { q: f.question, a: f.answer }));
-const jsonLd = { "@context": "https://schema.org", ...faqSchema(items.map((item) => ({ question: item.q, answer: item.a }))) };
+const marked = Astro.props.schemaItems ?? items;
+const jsonLd = { "@context": "https://schema.org", ...faqSchema(marked.map((item) => ({ question: item.q, answer: item.a }))) };
 const headingId = `${group}-heading`;
 ---
 {items.length > 0 && (
   <section class:list={["section", "faq", tone === "sunk" && "section-light"]} aria-labelledby={headingId}>
-    {emitSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {emitSchema && marked.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <div class="container faq-layout">
       <div class="faq-head">
         <h2 id={headingId}>{title}</h2>

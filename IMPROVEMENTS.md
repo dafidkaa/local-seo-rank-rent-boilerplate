@@ -1,145 +1,75 @@
-# Boilerplate Improvement Roadmap
+# Roadmap
 
-This document tracks known improvement areas, technical debt, and feature ideas for the rank-and-rent boilerplate. Items are ordered by priority and impact.
+What v3 changed, and what is still open. `AGENTS.md` and `DESIGN-SYSTEM.md` describe the
+current system; this file only tracks the difference between them and what is missing.
 
----
+## Done in v3
 
-## 🔴 High Priority (Affects SEO or Functionality)
+### Content and honesty
 
-### 1. Dynamic `llms.txt` and `llms-full.txt`
-**Current state:** Both files are hardcoded with Austin Plumbing Pro demo content. After cloning, they will mislead AI crawlers with incorrect business data.
+- Prices, licences, guarantees and response times live in the config and render only
+  when their field is filled. Templates do not state them on their own.
+- New config sections: one static `hero`, `facts`, `commitments`, `faq`, `reviews`, `ai`.
+- Per-service `intro`, `priceFrom` and `faq`; per-sub-service `body` and `faq`;
+  per-location `detail` and `knowledge`.
+- Sub-service pages without `body` or `faq` are published `noindex` and left out of the
+  sitemap.
+- No review UI and no rating markup while `reviews.items` is empty. Review markup, when
+  present, is per review and never an `AggregateRating` on the business itself.
+- A missing i18n key or an unfilled `{placeholder}` fails the build.
 
-**Recommended fix:** Convert both files to Astro endpoints (`llms.txt.ts`, `llms-full.txt.ts`) that read from `site.config.ts` and generate dynamic content at build time — exactly like `robots.txt.ts` and `sitemap.xml.ts` already do.
+### Design
 
-**Impact:** High — AI crawlers (Perplexity, ChatGPT Search, Claude) will cite wrong business information until this is fixed.
+- Removed: the hero slider, eyebrow labels, gradient buttons and text, glow and orbs,
+  count-up statistics, scroll-triggered reveals, and the identical short-answer,
+  pros-and-cons and comparison-table blocks that appeared on every page.
+- One homepage hero in two compositions (`photo`, `split`) chosen by the theme preset.
+- Shared two-column templates, three grounds (page, sunk surface, brand band), hairlines
+  in place of cards, definition lists and link lists in place of icon-card rows.
+- 17 presets with per-preset display weight and tracking, and a contrast check
+  (`npm run check:themes`). Button label colour is computed from the accent.
+- One client script (`src/scripts/site.ts`). Estimate buttons are links to the contact
+  page, enhanced into a native `<dialog>`; pages work with JavaScript off.
 
----
+### Performance and assets
 
-### 2. `scripts/setup.mjs` Wizard is Outdated
-**Current state:** The interactive setup wizard (`npm run setup`) generates a `site.config.ts` with the old brand color field names (`dark`, `light`, `heroImage`, `alternateHeroImage`, `teamImage`, `ogImage`) and does not include the newer fields required by the templates:
-- `brand.accent`, `brand.accentDark`, `brand.accentLight`, `brand.heroOverlay`, `brand.fontDisplay`, `brand.fontBody`
-- `brand.images` (the image key map)
-- `business.ctaMode`, `business.stats`
-- `LocationItem.knowledge`, `LocationItem.attractions`, `LocationItem.mapEmbedQuery`
+- Fonts are downloaded at build time and self-hosted (`scripts/fonts.mjs`).
+- `<Img>` renders AVIF and WebP at several widths with real dimensions; only the LCP
+  image gets `fetchpriority="high"`.
+- Demo photographs are local files with a credits list (`src/assets/demo/CREDITS.md`).
 
-**Recommended fix:** Update `generateConfig()` in `scripts/setup.mjs` to output the current `site.config.ts` shape, and update `collectBrand()` and `collectLocations()` to ask for the new fields.
+### Search, answer engines and agents
 
-**Impact:** High — running `npm run setup` currently generates a broken config that will fail to build.
+- One JSON-LD `@graph` per page with stable `@id`s; the business uses the schema.org
+  subtype from `business.schemaType`.
+- `sitemap.xml` with hreflang alternates, generated from the built pages.
+- `robots.txt` with Content-Signal and separate groups for AI search and training bots.
+- `llms.txt`, `llms-full.txt`, a Markdown twin of every page, and an agent skill under
+  `/.well-known/agent-skills/`.
+- `Accept: text/markdown` negotiation on Cloudflare Pages and Netlify.
+- WebMCP attributes on the estimate form in the dialog.
+- `_headers` (with a CSP built from the active integrations) and `_redirects` generated
+  at build time.
 
----
+### Tooling
 
-### 3. Blog Post `[post].astro` — Featured Image as Hero Background
-**Current state:** The blog post template uses the featured image as a hero background, but the fallback image path `(siteConfig.brand as any).images?.hero1` uses a weakly-typed `any` cast.
+- `scripts/verify.mjs` fails the build on SEO, accessibility, link and structured-data
+  defects.
+- `npm run switch` validates a config against the current shape before activating it.
+  Three example configs: `plumbing-austin`, `dualmark`, `isitagentready`.
+- Lead delivery falls back from webhook to formsubmit.co to the visitor's mail app, and
+  never shows a success state for a request that was not sent.
+- Legal pages and blog posts are Markdown content collections, one folder per locale.
 
-**Recommended fix:** Add a `blog` key to the `images` object in `site.config.ts` and update the blog post template to use it directly without the `any` cast.
+## Open
 
-**Impact:** Medium — TypeScript safety and cleaner config.
-
----
-
-## 🟡 Medium Priority (Quality of Life & Conversion)
-
-### 4. Sub-Service Page (`[parent]/[child].astro`) Content Density
-**Current state:** The sub-service page template has approximately 400–500 words of visible content — below the 600-word minimum target.
-
-**Recommended fix:** Add 2 additional content sections: a "Common Questions About [Sub-Service]" FAQ section and a "Related Services in [City]" grid linking to sibling sub-services and the parent service.
-
----
-
-### 5. About Page Content Expansion
-**Current state:** The about page has approximately 350 words of visible content. It lacks a team section, a timeline/history section, and a certifications/awards section.
-
-**Recommended fix:** Add a "Our Story" timeline section, a "Certifications & Associations" badge grid, and a "Meet the Team" card grid (using placeholder avatar images from the config).
-
----
-
-### 6. Contact Page — Map Section
-**Current state:** The contact page has a `<MapSection>` component that renders a static Google Maps embed using `siteConfig.integrations.googleMapEmbedUrl`. However, the map embed URL is a single static URL rather than the dynamic `mapEmbedQuery` system used by the location pages.
-
-**Recommended fix:** Unify the map embed approach — use the same `mapEmbedQuery` system for both the contact page and location pages, or document clearly that `googleMapEmbedUrl` should be a full embed URL.
-
----
-
-### 7. Service Area Hub Pages Need Content Expansion
-**Current state:** Both `service-area.astro` and `service-area-hub-2.astro` are thin pages with approximately 200 words. They list location cards but have no narrative copy, no FAQ section, and no internal linking to service+location pages.
-
-**Recommended fix:** Add a 300-word intro narrative, a "Services Available in All Areas" grid, and a FAQ section targeting "Do you serve [city]?" type queries.
-
----
-
-### 8. FAQ Page (`faq.astro`) Content
-**Current state:** The FAQ page renders FAQs from `en.ts` but has no intro section, no category grouping, and no schema-enhanced section headers.
-
-**Recommended fix:** Add a hero section (already using `Hero.astro`), a category filter bar, and group FAQs into 3–4 topic sections (Pricing, Availability, Process, Guarantees).
-
----
-
-## 🟢 Low Priority (Polish & Future Features)
-
-### 9. `configs/` Example Configs Are Outdated
-**Current state:** `configs/dualmark.config.ts` and `configs/isitagentready.config.ts` use the old brand field names and do not include the new `LocationItem` fields.
-
-**Recommended fix:** Update both example configs to match the current `site.config.ts` shape so they can be used as working examples.
-
----
-
-### 10. Blog — No Real Content
-**Current state:** The blog has only 2 placeholder posts. The blog hub, sidebar, and post template are fully built but there is no real content to demonstrate them.
-
-**Recommended fix:** Add 5–8 sample blog posts per niche category (written by AI using the niche design briefs) to demonstrate the full blog experience and provide real SEO value.
-
----
-
-### 11. `home-page-2.astro` — Alternative Homepage
-**Current state:** `home-page-2.astro` exists as an alternative homepage variant but has not been updated to match the content density improvements made to `index.astro`. It is approximately 400 words.
-
-**Recommended fix:** Either bring it up to parity with `index.astro` or document it as a "minimal" variant for specific use cases.
-
----
-
-### 12. `AGENTS.md` — Missing New Files
-**Current state:** `AGENTS.md` (the AI agent instruction file) does not mention `[location].astro`, the `LocationItem` type, or the `IMPROVEMENTS.md` file.
-
-**Recommended fix:** Update the Key File Map table to include `[location].astro` and note the `LocationItem` type with its new fields.
-
----
-
-## 📊 Audit Summary
-
-| Category | Issues Found | Fixed This Session | Remaining |
-|---|---|---|---|
-| Build errors | 9 | 9 | 0 |
-| Runtime errors | 2 | 2 | 0 |
-| Build warnings | 1 | 1 | 0 |
-| Outdated documentation | 4 | 4 | 0 |
-| Content density gaps | 5 | 3 (homepage, service, location) | 2 (sub-service, about) |
-| Dynamic files (llms.txt) | 1 | 0 | 1 |
-| Setup wizard outdated | 1 | 0 | 1 |
-| Example configs outdated | 1 | 0 | 1 |
-
-
----
-
-## 2026-06-11 — v2 overhaul (completed)
-
-**Correctness fixes**
-- Canonical URLs were double-prefixed (`/en/en/...`) on every dynamic page — fixed in `seo.ts` (`buildCanonical` accepts absolute paths).
-- hreflang alternates now use per-locale translated URLs (`localePaths` in `seo()`); previously they pointed at 404s for location pages.
-- Language switcher keeps page context (translated URL) instead of dumping to the other locale's homepage.
-- Brand fonts are now actually loaded from `brand.fontDisplay/fontBody` (the Google Fonts link was hardcoded to different families).
-- FaqSection/ProcessSection emit FAQPage/HowTo schema from visible items; duplicate head-level schema removed; homepage finally has FAQ schema.
-- Blog posts: `og:type=article` + `article:published_time/modified_time`.
-- Broken internal links to `/{locale}/{location.id}/` on service/about pages now use `locationPath()`.
-- Sitemap: per-URL `xhtml:link` hreflang alternates, blog post `lastmod`, blog pagination pages, FAQ page added; thank-you and A/B variants removed (variants now noindexed); dead `scripts/generate-sitemap.mjs` deleted.
-- Forms: validation actually runs (was `novalidate` with no JS check), honeypot enforced, hardcoded `AW-CONVERSION_ID/LABEL` replaced with config-driven ID, duplicate listener binding fixed.
-
-**New capabilities**
-- formsubmit.co zero-backend lead delivery (`integrations.formsubmitEmail`) with shared `window.submitLead()`.
-- 17 niche theme presets in `src/lib/themes.ts` (`brand: { ...themePreset("medical") }`).
-- i18n content blocks: ALL service/location/sub-service body copy moved to `src/i18n/[locale].ts` (`blocks:`) with `{placeholder}` interpolation — Croatian pages previously rendered English body copy; new niches need zero template edits.
-- Translated service slugs (`slug: { hr: "..." }` on services/children).
-- AEO components: ShortAnswer, ProsCons, ComparisonTable (wired on service pages), StatsBar count-up (service + location pages), Gallery with lightbox + BeforeAfter slider (render from `service.gallery` / `service.beforeAfter`).
-- Static blog pagination (`/blog/page/N/`) with full-corpus client-side search/filter/sort over a JSON index.
-- Scroll-reveal animation system with stagger (respects `prefers-reduced-motion`); button micro-interactions.
-- Popup form pre-selects the service from the triggering page (`data-service`).
-- Setup wizard: theme-preset option, formsubmitEmail, current type shape; example configs fixed to build cleanly.
+| # | Gap | Notes |
+|---|---|---|
+| a | Astro 4 to a newer Astro major | The site is on Astro 4. The `@dualmark/astro` adapter needs Astro 6; until then the Markdown twins and negotiation come from `scripts/postbuild.mjs` and `edge/markdown.js` |
+| b | Demo photographs are stand-ins | They come from Wikimedia Commons. Every real site needs the client's own photographs |
+| c | Croatian needs a native-speaker review | The `hr` legal texts, blog posts and trade terms need to be read by a native speaker before use |
+| d | Legal pages are templates | Privacy policy, terms and disclaimer need a lawyer's review for each client and jurisdiction |
+| e | No per-service comparison tables or pros and cons | The old ones were identical filler on every page and were removed. Reintroduce them only as per-service config content |
+| f | No Lighthouse or Core Web Vitals run in CI | The verifier checks markup, not performance |
+| g | Vercel headers and redirects parity | `_headers` and `_redirects` are not read by Vercel; a generated `vercel.json` would be needed |
+| h | Reviews are pasted by hand | Reviews go into the config manually. There is no Google Business Profile import |

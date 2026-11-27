@@ -78,9 +78,9 @@ const en = {
   process: {
     steps: [
       { title: "Tell us what is wrong",  body: "Call or send the form. Say what is happening, where, and how urgent it is." },
-      { title: "Get a price in writing", body: "We look at the job and send the price before any work starts." },
-      { title: "We do the work",         body: "A qualified technician arrives in the agreed time window and does the job." },
-      { title: "Check it together",      body: "We show you what was done and what to watch for afterwards." },
+      { title: "Get the price",          body: "We look at the job and tell you what it involves and what it costs." },
+      { title: "The work is done",       body: "The job is carried out at the time agreed with you." },
+      { title: "Check it together",      body: "We go through what was done and what to watch for afterwards." },
     ],
   },
 

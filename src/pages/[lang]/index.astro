@@ -98,11 +98,13 @@ const childLinks = (service: (typeof site.mainServices)[number]) =>
     </div>
   </section>
 
-  <div class="section-light">
-    <Commitments locale={locale} title={ui("home.work.heading", locale, vars)}>
-      <p><a class="text-link" href={localizedPath(locale, "about")}>{ui("home.work.about", locale)}</a></p>
-    </Commitments>
-  </div>
+  {site.commitments.length > 0 && (
+    <div class="section-light">
+      <Commitments locale={locale} title={ui("home.work.heading", locale, vars)}>
+        <p><a class="text-link" href={localizedPath(locale, "about")}>{ui("home.work.about", locale)}</a></p>
+      </Commitments>
+    </div>
+  )}
 
   <ProcessSection title={ui("home.process.heading", locale)} steps={steps} />
 

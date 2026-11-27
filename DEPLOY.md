@@ -1,110 +1,151 @@
-# 🚀 Deployment Guide: Cloudflare Pages, Netlify, and Vercel
+# Deployment
 
-This guide provides step-by-step instructions for deploying your rank-and-rent boilerplate to the three most popular static hosting platforms: **Cloudflare Pages**, **Netlify**, and **Vercel**. 
+The build produces a static site in `dist/`. Any static host can serve it. This guide
+covers Cloudflare Pages, Netlify and Vercel, and what differs between them.
 
-Since this boilerplate is built with Astro and configured for **static site generation (SSG)**, it generates pure HTML, CSS, and JS files. This makes it extremely fast, secure, and 100% free to host on any of these platforms.
+## Settings that apply everywhere
 
----
+| Setting | Value |
+|---|---|
+| Node version | 22 |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Environment variable | `SITE_URL` = the production origin, for example `https://example-plumbing.com` |
 
-## 📋 Common Prerequisites
+`SITE_URL` overrides `siteUrl` in `src/site.config.ts` at build time. Canonicals,
+hreflang, the sitemap, `robots.txt`, `llms.txt` and JSON-LD URLs are all built from it,
+so a build without the right value publishes the wrong URLs. Do not edit the `site`
+property in `astro.config.mjs`.
 
-Before deploying to any platform, ensure you have the following ready:
+`npm run build` runs `astro check`, `astro build`, `scripts/postbuild.mjs` and
+`scripts/verify.mjs`. If the verifier reports an error the command exits non-zero and the
+host does not deploy. That is intended: fix the error.
 
-1. **GitHub Repository**: Your code must be pushed to a GitHub repository (public or private).
-2. **Production Domain**: While each platform provides a free subdomain (e.g., `*.pages.dev`, `*.netlify.app`, `*.vercel.app`), you should configure a custom domain (e.g., `yournichecity.com`) for SEO purposes.
-3. **Environment Variables**:
-   - `SITE_URL`: Set this to your production domain (e.g., `https://yournichecity.com`). This is critical for generating correct sitemaps, canonical tags, and schema URLs.
+The build downloads the theme's fonts from Google Fonts when the families in the config
+have changed. If the build machine cannot reach Google Fonts, the files already in
+`public/fonts/` are used, so commit that folder after changing fonts locally.
 
----
+## What the build generates for the host
 
-## 1. 🧡 Cloudflare Pages (Recommended)
+`scripts/postbuild.mjs` writes two host files into `dist/` on every build:
 
-Cloudflare Pages is the recommended platform for rank-and-rent sites due to its global edge network, unlimited bandwidth, and seamless integration with Cloudflare DNS (which you should be using for your domains).
+- **`_headers`**: security headers (`X-Content-Type-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, `Strict-Transport-Security`), a `Content-Security-Policy` built
+  from the integrations that are set in the config, `Link` headers on the home pages,
+  content types for the `.md`, `llms.txt` and `llms-full.txt` files, and cache rules for
+  `/_astro/*` and `/fonts/*`.
+- **`_redirects`**: the contents of `public/_redirects` plus a 301 from `/` to the
+  default locale (`/en/`).
 
-### Method A: Git Integration (Continuous Deployment)
-1. Log in to the [Cloudflare Dashboard](https://dash.cloudflare.com/).
-2. Navigate to **Workers & Pages** > **Create application** > **Pages** > **Connect to Git**.
-3. Select your GitHub repository.
-4. Configure the Build settings:
-   - **Framework preset**: `Astro`
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-5. Under **Environment variables (advanced)**, add:
-   - Variable: `SITE_URL`
-   - Value: `https://yournichecity.com`
-6. Click **Save and Deploy**.
+Cloudflare Pages and Netlify read both files. Vercel reads neither (see the Vercel
+section). Because the CSP is generated from the config, adding an analytics id or a
+webhook URL and rebuilding is enough; there is no header file to edit by hand.
 
-### Method B: Automated GitHub Actions (Multi-Tenant Switcher)
-If you manage multiple niche sites from a single repository using our config switcher, use the pre-configured GitHub Actions workflow:
-1. Obtain your Cloudflare credentials:
-   - **Account ID**: Found on your Cloudflare dashboard homepage URL.
-   - **API Token**: Create a token under **My Profile** > **API Tokens** > **Create Token** > **Edit Cloudflare Pages** template.
-2. Add these as Secrets in your GitHub repository (**Settings** > **Secrets and variables** > **Actions**):
-   - `CLOUDFLARE_ACCOUNT_ID`
-   - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_PROJECT_NAME` (The name of your Cloudflare Pages project)
-3. Set the repository variable:
-   - `SITE_URL` = `https://yournichecity.com`
-4. Go to the **Actions** tab in GitHub, select **Deploy to Cloudflare Pages**, click **Run workflow**, and enter your config name (e.g., `dualmark`).
+## Markdown content negotiation
 
----
+The build writes a Markdown twin next to every page: `/en/contact/` has
+`/en/contact.md`, and `/` has `/index.md`. These are static files and work on any host.
 
-## 2. 🩵 Netlify
+An edge function adds negotiation on top:
 
-Netlify is incredibly user-friendly and offers robust forms, split testing, and instant rollbacks.
+- A request for a page URL that sends `Accept: text/markdown` receives the body of the
+  `.md` twin instead of the HTML.
+- Markdown responses carry `X-Markdown-Tokens` (an estimate of the token count),
+  `X-Robots-Tag: noindex` and `Vary: Accept`.
+- HTML responses gain a `Link: <….md>; rel="alternate"; type="text/markdown"` header.
 
-### Step-by-Step Deployment
-1. Log in to the [Netlify App](https://app.netlify.com/).
-2. Click **Add new site** > **Import an existing project** > **GitHub**.
-3. Authorize Netlify and select your repository.
-4. Configure the build settings:
-   - **Base directory**: Leave blank (root)
-   - **Build command**: `npm run build`
-   - **Publish directory**: `dist`
-5. Click **Add environment variables**:
-   - Key: `SITE_URL`
-   - Value: `https://yournichecity.com`
-6. Click **Deploy [project-name]**.
+The logic is in `edge/markdown.js`, with one thin wrapper per host:
 
-### Custom Redirects Note
-Netlify handles redirects via a `_redirects` file in the publish directory. If you implement custom routing or multilingual fallbacks, the boilerplate automatically handles this during the build phase.
+| Host | File | How it runs |
+|---|---|---|
+| Cloudflare Pages | `functions/_middleware.js` | Automatically, as Pages Functions middleware on every request |
+| Netlify | `netlify/edge-functions/markdown.js` | Automatically, as an edge function on `/*` (not `/_astro/*` or `/fonts/*`) |
+| Vercel and others | none | No negotiation; the `.md` URLs still work as static files |
 
----
+To test after a deploy:
 
-## 3. 🖤 Vercel
+```bash
+curl -sI -H "Accept: text/markdown" https://your-domain/en/contact/
+```
 
-Vercel is the creator of Next.js but provides first-class support for Astro static sites with zero configuration.
+The response should have `content-type: text/markdown` and an `x-markdown-tokens` header.
 
-### Step-by-Step Deployment
-1. Log in to the [Vercel Dashboard](https://vercel.com/).
-2. Click **Add New...** > **Project**.
-3. Import your GitHub repository.
-4. Vercel will automatically detect **Astro** as the framework.
-5. Expand the **Environment Variables** section and add:
-   - Name: `SITE_URL`
-   - Value: `https://yournichecity.com`
-6. Leave the Build and Output settings as default (`npm run build` and `dist`).
-7. Click **Deploy**.
+## Cloudflare Pages
 
----
+### Git integration
 
-## 🛠️ Post-Deployment Checklist
+1. In the Cloudflare dashboard open **Workers & Pages**, create a **Pages** project and
+   connect the Git repository.
+2. Build settings: framework preset `Astro`, build command `npm run build`, output
+   directory `dist`.
+3. Environment variables: `SITE_URL` and `NODE_VERSION` = `22`.
+4. Deploy. `_headers`, `_redirects` and `functions/_middleware.js` are picked up without
+   further configuration.
 
-After your site is live, perform these three critical steps to ensure your rank-and-rent site is fully optimized:
+### GitHub Actions
 
-### 1. Configure Custom Domain & SSL
-- Always point your domain's nameservers to **Cloudflare** for fast propagation and advanced security.
-- Add your custom domain in your hosting provider's panel (Cloudflare Pages, Netlify, or Vercel).
-- Ensure **SSL/TLS** is active and set to **Full/Strict** (Cloudflare) or automatic Let's Encrypt (Netlify/Vercel).
+`.github/workflows/deploy.yml` builds one of the configs in `configs/` and uploads `dist`
+to a Pages project. It is disabled by default: it only runs on manual dispatch until you
+uncomment the `push` trigger.
 
-### 2. Verify Sitemap & Robots.txt
-- Visit `https://yournichecity.com/sitemap-index.xml` to verify your multilingual sitemaps are generated.
-- Visit `https://yournichecity.com/robots.txt` to ensure search engines are allowed to crawl.
-- Submit your sitemap index URL to **Google Search Console** immediately to kickstart indexing.
+1. Repository secrets: `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Pages"
+   permission), `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PROJECT_NAME`.
+2. Repository variable: `SITE_URL`.
+3. Run the workflow from the **Actions** tab. Leave the config input empty to deploy
+   `src/site.config.ts` as committed, or enter a name from `configs/`
+   (`plumbing-austin`, `dualmark`, `isitagentready`, or your own file) to deploy that
+   config instead. The workflow uses Node 22.
 
-### 3. Test Lead Generation Forms & Webhooks
-- Submit a test lead through the interactive estimate form or the popup form.
-- Verify that:
-  - The success message displays correctly.
-  - The data is sent to your CRM or email via the webhook URL configured in `site.config.ts` (`integrations.crmWebhookUrl`).
-  - Local browser storage prevents spam submissions.
+`.github/workflows/verify.yml` builds and verifies every pull request and every push to
+`main`, so a change that breaks the verifier is caught before it is deployed.
+
+## Netlify
+
+1. In Netlify choose **Add new site**, then **Import an existing project**, and select
+   the repository.
+2. `netlify.toml` already sets the build command, the publish directory and Node 22.
+   Leave the build fields as detected.
+3. Environment variables: `SITE_URL`.
+4. Deploy. `_headers`, `_redirects` and the edge function in `netlify/edge-functions/`
+   are picked up without further configuration.
+
+## Vercel
+
+1. In Vercel choose **Add New**, then **Project**, and import the repository.
+2. Project settings: build command `npm run build` (not `astro build`, which skips the
+   postbuild and verify steps), output directory `dist`, Node.js version 22.
+   Environment variables: `SITE_URL`.
+3. Deploy.
+
+Vercel does not read `_headers` or `_redirects`, and this repository has no Vercel edge
+function. On Vercel as it stands:
+
+- The security headers, the CSP and the cache rules from `_headers` are not applied.
+- The 301 from `/` to the default locale is not applied. The root page still forwards
+  with a meta refresh and a canonical link, which works but is weaker than a redirect.
+- `Accept: text/markdown` negotiation does not happen. The `.md` URLs work, but without
+  the `X-Robots-Tag: noindex` header and the cache rule that `_headers` would set.
+
+To get parity you would need a `vercel.json` with `headers` and `redirects` entries that
+mirror the generated files. The repository does not include one; it is listed as open in
+`IMPROVEMENTS.md`. Use Cloudflare Pages or Netlify if you need these features now.
+
+## After the first deploy
+
+1. Attach the real domain, confirm HTTPS works, and make sure `SITE_URL` is that domain
+   (scheme included, no trailing path). Redeploy after changing it.
+2. Open `/robots.txt`. Check the `Content-Signal` line matches `siteConfig.ai` and the
+   `Sitemap:` line shows the real domain.
+3. Open `/sitemap.xml`. Every `<loc>` should use the real domain, and no `thank-you` or
+   `noindex` page should be listed.
+4. Open `/llms.txt` and one Markdown twin, for example `/en/contact.md`.
+5. Send a test lead from the form and confirm where it arrives: the CRM webhook, the
+   formsubmit.co inbox (confirm its one-time activation email first), or your mail app.
+6. Submit `/sitemap.xml` in Google Search Console and in Bing Webmaster Tools. The
+   verification tokens go in `integrations.googleSiteVerification` and
+   `integrations.bingSiteVerification`.
+7. Create or claim the Google Business Profile. Make the name, address and phone number
+   match the site character for character, link the profile to the site, and add the
+   profile URL to `business.sameAs`.
+8. Optional: scan the site at isitagentready.com and run
+   `bunx @dualmark/cli verify <url>` to check the Markdown and agent-discovery files.

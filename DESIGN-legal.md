@@ -1,41 +1,37 @@
-# DESIGN BRIEF — Legal (Law Firms / Notaries / Accountants)
+# Design brief — Legal (law firms, notaries, accountants)
 
-> **Wired in code:** `themePreset("legal")` -> charcoal #1f2937 / bronze #b45309 | Playfair Display + Inter | sharp corners, solid CTAs, overlay nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("legal")` -> primary #1c232e, accent #a8632a | Newsreader + Public Sans | radius `sharp`, nav `overlay`, hero `photo`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Measured authority. Old-money typography, hairline rules, zero flash. The site equivalent of a firm handshake.
+Measured authority. Serif headings, hairlines, no flash. The site equivalent of a firm handshake.
 
 ## Palette & accent discipline
-Preset palette: charcoal #1f2937 / bronze #b45309. Bronze as hairline rules, serif numerals, and the single CTA. Never large bronze areas.
+Preset palette: ink #1c232e and bronze #a8632a on paper #f7f5f1. Bronze is for the single main action and small marks. Never a large bronze area.
 
 ## Typography
-Preset pairing: **Playfair Display + Inter** (weights wired automatically).
-Optional premium upgrade: **Luxury Serif — Cormorant + Montserrat** — set `fontDisplay`/`fontBody` AND
-`fontsHref: "https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"` (this family set needs an explicit URL).
+Preset fonts: **Newsreader** for headings (weight 500) and **Public Sans** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero, overlay nav — one architectural photo, serif H1, single consultation CTA. Quietest hero in the catalog.
-- Primary CTA: **"Schedule a Consultation"** | Secondary: **"Speak With Our Team"**
-- Form strategy: **premium — popup inquiry modal from CTAs; embedded form only on the contact page**
+Photo hero with the header set inside the photograph (overlay nav, solid on scroll): one architectural or office photograph and a serif `h1`. The quietest hero of all the presets.
+- `hero.title`: "Family lawyers in <city>". `hero.text`: a hard fact, such as the year founded or the bar the firm is admitted to.
+- Main action (`business.cta`): "Schedule a consultation". Second action: the phone number.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) for consultations and engagements.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a firm the weight goes on the practice-area pages and on the process steps, rewritten as how an engagement runs.
 
-## Signature sections (build these well)
-1. Practice-area cards with oversized serif numerals (01, 02...) instead of icons
-2. Attorney/partner profiles — formal portraits, credentials, bar admissions (real only)
-3. Process section reframed as how-an-engagement-works — fee clarity builds trust
-4. Results/recognition strip ONLY with verifiable facts; otherwise omit entirely
+## Signature sections (put the real content here)
+1. Practice areas as services: each `intro` says who the service is for, what the firm does and how fees are charged. `priceFrom` only for fixed fees the firm publishes.
+2. Process steps as an engagement: first call, engagement letter, the work, review. Fee clarity builds trust.
+3. `facts` and the about page: year founded, bar or registration number (`licenseNumber`), jurisdictions. Verifiable facts only; otherwise leave them out.
+4. `faq`: fees, timelines, confidentiality, what to bring to a first meeting. There is no partner-profile component; build one from config data if the firm needs profiles.
 
 ## Imagery direction
-Architecture, courthouse columns, wood-and-books office detail, city at dusk. People sparingly and formally.
+Architecture, courthouse columns, wood-and-books office detail, the city at dusk. People sparingly and formally.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "law office interior wood"
 - "courthouse columns architecture"
 - "professional meeting documents"
@@ -43,17 +39,17 @@ Architecture, courthouse columns, wood-and-books office detail, city at dusk. Pe
 - "fountain pen signing document"
 - "library bookshelves classic"
 
-**Never:** gavels, scales of justice, handshake stock — the three deadly cliches.
+**Never:** gavels, scales of justice, handshake stock: the three cliches of the trade.
 
 ## Copy tone
 Precise, unhurried, no superlatives. Write like counsel, not like marketing.
 
 ## Do
-- Sharp corners + serif display — let the personality preset breathe
-- Use dark sections for credibility statements, kept to one per page
-- Popup inquiry modal (premium form strategy) — no forms mid-page
+- Keep the preset's sharp corners and serif display face
+- Name the courts and jurisdictions the firm practises in, in location `knowledge`
+- Publish client reviews only where the local bar rules allow it, and exactly as written
 
 ## Don't
-- Exclamation marks. Anywhere.
-- Stock justice iconography
-- Gradient CTAs — solid bronze only (preset already enforces)
+- "Best lawyer", "top-rated", "number one", or any ranking the firm cannot cite
+- Win rates or past results presented as a promise of outcome
+- Exclamation marks, or stock justice iconography

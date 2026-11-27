@@ -66,9 +66,9 @@ const hr = {
   process: {
     steps: [
       { title: "Javite nam što se događa",  body: "Nazovite ili pošaljite obrazac. Opišite problem, lokaciju i koliko je hitno." },
-      { title: "Dobivate pisanu cijenu",    body: "Pregledamo posao i šaljemo cijenu prije početka radova." },
-      { title: "Izvodimo radove",           body: "Kvalificirani majstor dolazi u dogovorenom terminu i obavlja posao." },
-      { title: "Zajedno provjeravamo",      body: "Pokazujemo što je napravljeno i na što obratiti pozornost." },
+      { title: "Dobivate cijenu",           body: "Pregledamo posao i kažemo što obuhvaća i koliko stoji." },
+      { title: "Radovi se izvode",          body: "Posao se obavlja u terminu dogovorenom s vama." },
+      { title: "Zajedno provjeravamo",      body: "Prolazimo što je napravljeno i na što obratiti pozornost." },
     ],
   },
 

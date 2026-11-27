@@ -1,41 +1,38 @@
-# DESIGN BRIEF — Prefab & Modular Homes
+# Design brief — Prefab and modular homes
 
-> **Wired in code:** `themePreset("real-estate")` -> deep green #14532d / gold #ca8a04 | Sora + Inter | sharp corners, solid CTAs, overlay nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("real-estate")` -> primary #17402b, accent #b08a2e | Source Serif 4 + Instrument Sans | radius `sharp`, nav `overlay`, hero `photo`.
+> No dedicated preset. Closest: `real-estate` (sharp corners, overlay header on an architectural photograph). If the serif reads too traditional, override `fontDisplay: "Instrument Sans"` and `displayWeight: 600`. For a builder-led brand use `construction`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Architectural, precise, optimistic — engineering you can live in.
+Architectural, precise, optimistic: engineering you can live in.
 
 ## Palette & accent discipline
-Preset palette: deep green #14532d / gold #ca8a04. Gold for CTAs and spec-table highlights; let the architecture photography breathe.
+Preset palette: bottle green #17402b and brass #b08a2e on paper #f6f5ee. Brass is for the main action and small marks. Let the architecture photography breathe.
 
 ## Typography
-Preset pairing: **Sora + Inter** (weights wired automatically).
-Optional premium upgrade: **Geometric Modern — Outfit + Work Sans** — set `fontDisplay`/`fontBody` AND
-`fontsHref: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Work+Sans:wght@400;500;600;700;800&display=swap"` (this family set needs an explicit URL).
+Preset fonts: **Source Serif 4** for headings (weight 500) and **Instrument Sans** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero + Request-a-Catalog CTA — one hero-grade prefab exterior. Overlay nav.
-- Primary CTA: **"Request a Catalog"** | Secondary: **"Book a Site Consultation"**
-- Form strategy: **premium — popup inquiry modal from CTAs; embedded form only on the contact page**
+Photo hero with the header set inside the photograph (overlay nav, solid on scroll): one exterior of a house the company has built.
+- `hero.title`: "Prefab homes in <region>". `hero.text`: a hard fact, such as the year founded or the build time the company can document.
+- Main action (`business.cta`): "Request a catalogue". Second action: the phone number.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) for catalogue requests and site consultations.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a prefab builder the weight goes on the model pages, the build timeline and what the price includes.
 
-## Signature sections (build these well)
-1. Build process timeline: design, factory, delivery, install (ProcessSection with real durations)
-2. Model gallery with spec chips (m2, bedrooms, energy class) + lightbox
-3. Cost factors section (master prompt 12.18) — modular buyers research hard
-4. Factory/quality split section — precision shots build the engineering story
+## Signature sections (put the real content here)
+1. Models as services: floor area, bedrooms, energy class, and a `priceFrom` or the factors that set the price. A `gallery` per model.
+2. Process steps rewritten as the build: design, factory, delivery, assembly, with real durations.
+3. Cost factors in each `intro` and `faq`: foundation, transport, connections, permits. Say what the price includes and what it does not.
+4. `facts`: year founded, certifications, homes delivered when counted. "Modular or traditional build" is a `faq` entry or a blog post.
 
 ## Imagery direction
-Modern prefab exteriors, factory assembly, crane install moments, minimal interiors with wood tones.
+Modern prefab exteriors, factory assembly, crane installation, minimal interiors with wood tones.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "modern prefab house exterior"
 - "modular home construction crane"
 - "timber frame factory production"
@@ -43,17 +40,17 @@ Modern prefab exteriors, factory assembly, crane install moments, minimal interi
 - "architect blueprint model"
 - "container home modern design"
 
-**Never:** trailer-park connotations, renders that look like renders.
+**Never:** trailer-park connotations, construction-site chaos, renders passed off as photographs.
 
 ## Copy tone
-Spec-literate but warm; talk timelines and energy bills, not buzzwords.
+Spec-literate but warm. Talk timelines and energy bills, not buzzwords.
 
 ## Do
-- ComparisonTable: modular vs traditional build — the niche's core question
-- Count-up stats: build weeks, energy savings, homes delivered
-- Big imagery margins; architectural photography needs air
+- Show price ranges or cost factors: modular buyers research hard
+- Give the photographs wide margins: architecture needs air
+- Say in the alt text when an image is a render
 
 ## Don't
-- Hiding prices entirely — show from-ranges or cost factors
-- Cluttering hero with badges; one line + CTA
-- Stock construction-site chaos shots
+- Renders shown as built homes
+- Energy-saving figures without the calculation behind them
+- A hero cluttered with badges: one line and the action

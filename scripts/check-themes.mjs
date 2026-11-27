@@ -3,7 +3,7 @@ import { build } from "esbuild";
 import { pathToFileURL } from "node:url";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
-import { projectRoot } from "./lib/load-config.mjs";
+import { loadSiteConfig, projectRoot } from "./lib/load-config.mjs";
 
 const out = path.join(projectRoot, "node_modules/.cache/themes.mjs");
 const result = await build({ entryPoints: [path.join(projectRoot, "src/lib/themes.ts")], bundle: true, write: false, format: "esm", logLevel: "silent" });
@@ -18,8 +18,11 @@ const mix = (a, b, pctA) => {
   return `#${pa.map((v, i) => Math.round((v * pctA + pb[i] * (100 - pctA)) / 100).toString(16).padStart(2, "0")).join("")}`;
 };
 
+const { siteConfig } = await loadSiteConfig();
+const candidates = { ...themes, "active config (brand)": siteConfig.brand };
+
 let failures = 0;
-for (const [name, t] of Object.entries(themes)) {
+for (const [name, t] of Object.entries(candidates)) {
   const paper = t.light;
   const sunk = mix(t.primary, t.light, 5);
   const muted = mix(t.dark, t.light, 80);
@@ -40,7 +43,7 @@ for (const [name, t] of Object.entries(themes)) {
   ];
   const bad = checks.filter(([, fg, bg, min]) => contrastRatio(fg, bg) < min);
   failures += bad.length;
-  console.log(`${bad.length ? "FAIL" : "ok  "} ${name.padEnd(15)} ${bad.map(([label, fg, bg, min]) => `${label} ${contrastRatio(fg, bg).toFixed(2)}:1 < ${min}`).join("; ")}`);
+  console.log(`${bad.length ? "FAIL" : "ok  "} ${name.padEnd(22)} ${bad.map(([label, fg, bg, min]) => `${label} ${contrastRatio(fg, bg).toFixed(2)}:1 < ${min}`).join("; ")}`);
 }
-console.log(`\n[themes] ${Object.keys(themes).length} presets checked, ${failures} contrast failures`);
+console.log(`\n[themes] ${Object.keys(themes).length} presets and the active config checked, ${failures} contrast failures`);
 if (failures) process.exit(1);

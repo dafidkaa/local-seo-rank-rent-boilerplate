@@ -1,39 +1,37 @@
-# DESIGN BRIEF — Transportation (Limo / Shuttle / Moving / Courier)
+# Design brief — Transportation (limo, shuttle, moving, courier)
 
-> **Wired in code:** `themePreset("transportation")` -> navy #1e3a8a / golden yellow #eab308 | Sora + Inter | soft corners, gradient CTAs, solid nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("transportation")` -> primary #14306b, accent #f0c215 | Sora + Public Sans | radius `soft`, nav `solid`, hero `photo`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Punctual, polished, road-certain. Navy dependability with a golden meter running.
+Punctual, polished, certain of the road. Navy dependability with a taxi-yellow mark.
 
 ## Palette & accent discipline
-Preset palette: navy #1e3a8a / golden yellow #eab308. Golden yellow for CTAs, route lines, and number chips; navy is the uniform.
+Preset palette: deep navy #14306b and taxi yellow #f0c215 on a cool paper #f4f6fa. Yellow is for the main action and small marks; navy is the uniform.
 
 ## Typography
-Preset pairing: **Sora + Inter** (weights wired automatically).
+Preset fonts: **Sora** for headings (weight 650) and **Public Sans** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero — vehicle three-quarter angle, motion implied by light, booking CTA. Solid nav.
-- Primary CTA: **"Get a Quote"** | Secondary: **"Book a Ride"**
-- Form strategy: **standard — embedded hero/contact forms plus popup CTAs on inner pages**
+Photo hero: the client's own vehicle at a three-quarter angle. Solid header with the utility bar and the phone number.
+- `hero.title`: "Airport transfers in <city>" or "Removals in <city>". `hero.text`: a hard fact, such as the year founded or the hours of operation.
+- Main action (`business.cta`): "Get a quote". Second action: the phone number.
+- Reword `process.steps` in `src/i18n/<locale>.ts` for a booking: quote, confirmation, pickup, arrival.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a transport business the weight goes on the vehicles or service types and on the coverage: towns, airports, journey times.
 
-## Signature sections (build these well)
-1. Fleet cards — vehicle photo, capacity/luggage chips, from-price
-2. Coverage map section with location pills
-3. Booking steps — quote, confirm, track, arrive (ProcessSection)
-4. Corporate accounts panel — invoicing, priority, dedicated line
+## Signature sections (put the real content here)
+1. Vehicles or service types as services: capacity, luggage, what is included, and a real `priceFrom`.
+2. Location pages as the coverage map: `knowledge` names the airports, stations and typical journey times from each town.
+3. Process steps rewritten as a booking, with what the customer receives at each step.
+4. `commitments`: licence and insurance, the waiting-time policy, fixed or metered prices, invoicing for company accounts.
 
 ## Imagery direction
-Clean vehicles at 3/4 angle, chauffeur detail (door, gloves), road landscapes at dawn, careful loading for movers.
+Clean vehicles at a three-quarter angle, chauffeur detail (door, gloves), road landscapes at dawn, careful loading for movers.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "black sedan three quarter view"
 - "chauffeur opening car door"
 - "highway dawn long exposure"
@@ -41,17 +39,17 @@ Clean vehicles at 3/4 angle, chauffeur detail (door, gloves), road landscapes at
 - "luxury van interior leather"
 - "city street taxi motion"
 
-**Never:** stretch-limo prom kitsch, traffic-jam misery, map-pin clipart.
+**Never:** stretch-limo prom kitsch, traffic-jam misery, map-pin clip art, vehicles that are not in the fleet.
 
 ## Copy tone
-Minute-accurate. Times, capacities, coverage — promise only what dispatch can keep.
+Minute-accurate. Times, capacities, coverage: promise only what dispatch can keep.
 
 ## Do
-- Stats: on-time rate, rides completed, years on the road
-- Route/coverage visual motif (thin golden lines) used sparingly
-- Per-vehicle pages if the fleet is the inventory
+- Name the towns and airports served
+- State what the price includes: waiting time, tolls, luggage
+- Photograph the actual fleet
 
 ## Don't
-- Speedometer/speed cliches
-- Yellow large-area backgrounds (taxi-sign effect)
-- Vague service areas — name the towns
+- On-time rates or ride counts nobody has measured
+- Speedometer cliches, or yellow as a large background (the taxi-sign effect)
+- Vague service areas

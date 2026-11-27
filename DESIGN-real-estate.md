@@ -1,41 +1,37 @@
-# DESIGN BRIEF — Real Estate (Agencies / Brokers / Property Management)
+# Design brief — Real estate (agencies, brokers, property management)
 
-> **Wired in code:** `themePreset("real-estate")` -> deep green #14532d / gold #ca8a04 | Sora + Inter | sharp corners, solid CTAs, overlay nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("real-estate")` -> primary #17402b, accent #b08a2e | Source Serif 4 + Instrument Sans | radius `sharp`, nav `overlay`, hero `photo`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Established wealth, local mastery. Architectural photography, gold restraint, confident geometric sans.
+Established and locally fluent. Architectural photography, brass used with restraint, a confident serif.
 
 ## Palette & accent discipline
-Preset palette: deep green #14532d / gold #ca8a04. Gold for CTAs, stat numerals, and map pins. Deep green is the suit; gold is the watch.
+Preset palette: bottle green #17402b and brass #b08a2e on paper #f6f5ee. Brass is for the main action and small marks. Green is the suit; brass is the watch.
 
 ## Typography
-Preset pairing: **Sora + Inter** (weights wired automatically).
-Optional premium upgrade: **Real Estate Luxury — Cinzel + Josefin Sans** — set `fontDisplay`/`fontBody` AND
-`fontsHref: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Josefin+Sans:wght@300;400;500;600;700&display=swap"` (this family set needs an explicit URL).
+Preset fonts: **Source Serif 4** for headings (weight 500) and **Instrument Sans** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Slider hero with overlay nav — property photography carries it. Slide per market promise (sell, buy, manage).
-- Primary CTA: **"Request a Valuation"** | Secondary: **"Browse Properties"**
-- Form strategy: **premium — popup inquiry modal from CTAs; embedded form only on the contact page**
+Photo hero with the header set inside the photograph (overlay nav, solid on scroll): one photograph of a property type the agency handles.
+- `hero.title`: "Estate agents in <city>". `hero.text`: a hard fact, such as the year founded or the districts covered.
+- Main action (`business.cta`): "Request a valuation". Second action: the phone number.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) for valuations and viewings.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For an agency the weight goes on the location pages, which work as area guides.
 
-## Signature sections (build these well)
-1. Featured listings grid — large photos, price + beds/baths chips, hover reveal
-2. Sold/managed stats band (StatsBar) — volume numbers are the trust currency
-3. Area guides linking location pages — this niche's topical-authority engine
-4. Agent introduction split section with .img-premium portrait
+## Signature sections (put the real content here)
+1. Location `detail` and `knowledge` per district: housing stock, streets, schools, transport, and price bands the agency can evidence.
+2. Services (selling, letting, management, valuations): each `intro` explains how the fee works. `priceFrom` only for fees the agency publishes.
+3. `facts`: year founded, licence or registration, offices. Sold or managed volumes only with a source the client can show.
+4. Blog posts as dated market guides with their sources named. There is no listings feed: the site collects valuation and enquiry leads; link the portal profile in `business.sameAs`.
 
 ## Imagery direction
-Golden-hour exteriors, wide interior shots, neighborhood aerials, architectural detail. Always straightened verticals.
+Golden-hour exteriors, wide interior shots, neighbourhood aerials, architectural detail. Verticals always straightened.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "modern house exterior golden hour"
 - "luxury living room interior wide"
 - "aerial suburban neighborhood"
@@ -43,17 +39,17 @@ Golden-hour exteriors, wide interior shots, neighborhood aerials, architectural 
 - "house keys handover"
 - "city residential street trees"
 
-**Never:** fisheye interiors, oversaturated HDR, sold-sign cliches.
+**Never:** fisheye interiors, oversaturated HDR, sold-sign cliches, photographs of properties the agency never handled.
 
 ## Copy tone
-Assured, numbers-forward, locally fluent — name streets and districts.
+Assured, numbers-forward, locally fluent: name streets and districts.
 
 ## Do
-- Overlay nav over hero photography — the inventory IS the design
-- Use ComparisonTable for with-us vs private-sale
-- Sharp corners; this preset reads architectural
+- Show the property types the agency serves in the hero and on service pages
+- Keep the preset's sharp corners: it reads architectural
+- Date and source every market figure
 
 ## Don't
-- Carousel-ing 20 listings on the home page — curate six
-- Generic skyline heroes — show actual property types served
-- Rounded-bubbly UI; keep edges
+- Invented sold prices, days on market or "sold above asking" claims
+- Promising a sale price or a timeline
+- Generic skyline heroes

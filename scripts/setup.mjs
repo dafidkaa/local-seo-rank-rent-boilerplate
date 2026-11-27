@@ -147,7 +147,6 @@ export type Fact = FactOf<Locale>;
 export type BlogCategory = BlogCategoryOf<Locale>;
 export type Commitment = CommitmentOf<Locale>;
 export type FaqItem = FaqItemOf<Locale>;
-export type HeroSlide = Hero;
 
 export const siteConfig = {
   siteUrl: ${q(a.siteUrl ?? "https://example.com")},
@@ -232,10 +231,8 @@ ${facts.join(",\n")}
     clarityProjectId: "",
     googleAdsConversionId: "",
     metaPixelId: "",
-    calendlyUrl: "",
     crmWebhookUrl: ${q(a.integrations?.crmWebhookUrl)},
     formsubmitEmail: ${q(a.integrations?.formsubmitEmail)},
-    reviewWidgetEmbedHtml: "",
     googleMapEmbedUrl: "",
     googleSiteVerification: "",
     bingSiteVerification: "",

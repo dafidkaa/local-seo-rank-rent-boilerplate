@@ -46,8 +46,6 @@ export type Fact = FactOf<Locale>;
 export type BlogCategory = BlogCategoryOf<Locale>;
 export type Commitment = CommitmentOf<Locale>;
 export type FaqItem = FaqItemOf<Locale>;
-/** @deprecated the homepage has one static hero; use `Hero`. */
-export type HeroSlide = Hero;
 
 export const siteConfig = {
 
@@ -147,7 +145,7 @@ export const siteConfig = {
     ...themePreset("home-services"),
 
     logoText:      "Austin Pro Plumbing",
-    /** Lucide-style icon name from src/components/Icon.astro used as the mark. */
+    /** Icon name from src/lib/icons.ts used as the logo mark. */
     logoIcon:      "wrench",
 
     /**
@@ -260,7 +258,6 @@ export const siteConfig = {
     /** Google Ads conversion send_to value, e.g. "AW-123456789/AbCdEfGhIj". */
     googleAdsConversionId:   "",
     metaPixelId:             "",
-    calendlyUrl:             "",
     /**
      * Lead delivery, in priority order:
      *   1. crmWebhookUrl  — POST JSON to your CRM, Zapier, Make or n8n endpoint
@@ -271,7 +268,6 @@ export const siteConfig = {
      */
     crmWebhookUrl:           "",
     formsubmitEmail:         "",
-    reviewWidgetEmbedHtml:   "",
     googleMapEmbedUrl:       "",
     /** Site verification tokens (the content="" value of each meta tag). */
     googleSiteVerification:  "",
@@ -324,7 +320,7 @@ export const siteConfig = {
       name:   "Georgetown",
       region: "Texas",
       detail: "Historic properties, newer developments, and planned communities with diverse plumbing needs.",
-      knowledge: "Georgetown is known as the 'Most Beautiful Town Square in Texas' and sits at the northern edge of the Austin metro. The city blends a charming Victorian-era downtown with large master-planned communities like Sun City Georgetown, one of the largest active-adult communities in the country. This mix of historic and modern properties creates diverse service needs.",
+      knowledge: "Georgetown is known as the 'Most Beautiful Town Square in Texas' and sits at the northern edge of the Austin metro. The city blends a Victorian-era downtown with large master-planned communities like Sun City Georgetown, one of the largest active-adult communities in the country. This mix of historic and modern properties creates diverse service needs.",
       attractions: ["Georgetown Town Square", "Inner Space Cavern", "Blue Hole Regional Park", "Lake Georgetown"],
       mapEmbedQuery: "Georgetown, Texas"
     },
@@ -350,8 +346,8 @@ export const siteConfig = {
       id:     "lakeway",
       name:   "Lakeway",
       region: "Texas",
-      detail: "Lake-area homes and premium service expectations.",
-      knowledge: "Lakeway is an affluent community on the shores of Lake Travis, west of Austin. The area is known for its luxury homes, golf courses, and waterfront properties. Many residences are built on rocky terrain, which presents unique challenges for plumbing installations and repairs. Homeowners in Lakeway typically expect premium service and fast response times.",
+      detail: "Lake-area homes on rocky ground west of Austin.",
+      knowledge: "Lakeway is an affluent community on the shores of Lake Travis, west of Austin. The area is known for its luxury homes, golf courses, and waterfront properties. Many residences are built on rocky terrain, which presents unique challenges for plumbing installations and repairs.",
       attractions: ["Lake Travis", "Lakeway Resort and Spa", "Rough Hollow Yacht Club", "Lakeway City Park"],
       mapEmbedQuery: "Lakeway, Texas"
     },
@@ -369,7 +365,7 @@ export const siteConfig = {
       name:   "Buda",
       region: "Texas",
       detail: "Homes and local businesses south of the city.",
-      knowledge: "Buda is a rapidly growing city south of Austin along the I-35 corridor. Once a quiet small town, Buda has become a popular destination for Austin commuters seeking more affordable housing. The city has a charming historic downtown and a growing number of master-planned communities. Many older homes in the area have aging plumbing infrastructure.",
+      knowledge: "Buda is a rapidly growing city south of Austin along the I-35 corridor. Once a quiet small town, Buda has become a popular destination for Austin commuters seeking more affordable housing. The city has a historic downtown and a growing number of master-planned communities. Many older homes in the area have aging plumbing infrastructure.",
       attractions: ["Buda City Park", "Garlic Festival (annual)", "Cabela's Buda", "Sunfield Community Park"],
       mapEmbedQuery: "Buda, Texas"
     }
@@ -451,7 +447,7 @@ export const siteConfig = {
         {
           id:    "water-heater-repair",
           title: { en: "Water Heater Repair", hr: "Popravak bojlera" },
-          short: { en: "No hot water? Strange noises? We diagnose and fix water heater issues fast.", hr: "Nema tople vode? Čudni zvukovi? Brzo dijagnosticiramo i popravljamo probleme s bojlerom." },
+          short: { en: "Diagnosis and repair of water heaters that run cold, leak or make noise.", hr: "Nema tople vode? Čudni zvukovi? Brzo dijagnosticiramo i popravljamo probleme s bojlerom." },
           faq: []
         },
         {

@@ -1,39 +1,37 @@
-# DESIGN BRIEF — Funeral & Memorial Services
+# Design brief — Funeral and memorial services
 
-> **Wired in code:** `themePreset("funeral")` -> slate #334155 / soft gold #a16207 | EB Garamond + Inter | soft corners, solid CTAs, overlay nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("funeral")` -> primary #333e4c, accent #8a691f | EB Garamond + Source Sans 3 | radius `soft`, nav `solid`, hero `split`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Dignity, calm, room to breathe. Design must never perform; it holds the door open.
+Dignity, calm, room to breathe. The design must never perform; it holds the door open.
 
 ## Palette & accent discipline
-Preset palette: slate #334155 / soft gold #a16207. Soft gold for hairline rules and the single CTA. Slate everywhere else. Nothing saturated.
+Preset palette: muted slate #333e4c and soft gold #8a691f on paper #f6f5f2. Gold is for the single main action and small marks. Nothing saturated.
 
 ## Typography
-Preset pairing: **EB Garamond + Inter** (weights wired automatically).
+Preset fonts: **EB Garamond** for headings (weight 500) and **Source Sans 3** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero, overlay nav — soft landscape or light-filled interior, serif H1, one gentle CTA. Slowest, quietest page in the catalog.
-- Primary CTA: **"Speak With Us — 24/7"** | Secondary: **"Plan Ahead"**
-- Form strategy: **premium — popup inquiry modal from CTAs; embedded form only on the contact page**
+Split hero: copy on the light ground beside one calm photograph (soft landscape or a light-filled room). Solid header with the utility bar and the phone number. The slowest, quietest page of all the presets.
+- `hero.title`: "Funeral directors in <city>". `hero.text`: a hard fact, such as the year founded and when the phone is answered.
+- Main action (`business.cta`): "Speak with us". Second action: the phone number. Use `ctaMode: "form_phone"`: calls dominate this trade.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) in gentle, plain language.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a funeral home the weight goes on two paths (a death has occurred; planning ahead), on plain costs and on what happens next.
 
-## Signature sections (build these well)
-1. Immediate-need vs pre-planning fork — two clear paths above the fold
-2. What-to-expect steps written in gentle plain language (ProcessSection)
-3. Facilities gallery — light interiors, flowers, gardens
-4. Practical guidance hub links (documents, costs, timelines) — quiet authority
+## Signature sections (put the real content here)
+1. The two paths as the first two main services: immediate need, and planning ahead. Each `intro` says what to do first.
+2. Process steps rewritten gently: the first call, bringing the person into care, arrangements, the service.
+3. Costs: a real `priceFrom` and plain answers in each service `faq`. Vague prices create anxiety.
+4. Blog posts as practical guides: documents, registering a death, timelines. `gallery` of the rooms and gardens.
 
 ## Imagery direction
-Soft window light, single flowers, candles, calm landscapes, peaceful rooms. Never caskets close-up, never grieving faces.
+Soft window light, single flowers, candles, calm landscapes, peaceful rooms. Never a casket in close-up, never a grieving face.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "white lily single soft light"
 - "candle flame calm dark"
 - "peaceful garden path morning"
@@ -41,17 +39,17 @@ Soft window light, single flowers, candles, calm landscapes, peaceful rooms. Nev
 - "white roses closeup gentle"
 - "calm lake sunrise mist"
 
-**Never:** cemeteries-at-dusk drama, hands-clasped stock grief, dark gothic anything.
+**Never:** cemeteries-at-dusk drama, hands-clasped stock grief, anything gothic.
 
 ## Copy tone
-Short sentences, second person, zero euphemism-stacking. Warmth without sentimentality.
+Short sentences, second person, no stacked euphemisms. Warmth without sentimentality.
 
 ## Do
-- Motion nearly off: reveals only, no count-ups, no sliders
-- Phone CTA prominent — calls dominate this niche
-- Costs addressed plainly; opacity creates anxiety
+- Keep the phone number prominent on every screen
+- State costs plainly, including what is not included
+- Keep every ground light: the split hero and the pale surfaces
 
 ## Don't
-- Urgency mechanics of any kind
-- Stock photos of actors crying
-- Dark gradient sections — keep every band light
+- Urgency language of any kind: "act now", "limited", "today only", countdowns
+- Stock photographs of actors grieving, or upselling language
+- `emergencyService: true` unless the phone is answered at any hour

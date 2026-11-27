@@ -153,7 +153,7 @@ const csp = {
   "font-src": ["'self'"],
   "img-src": ["'self'", "data:", analytics && "https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com https://www.googleadservices.com", i.metaPixelId && "https://www.facebook.com", "https://images.unsplash.com"],
   "connect-src": ["'self'", origin(i.crmWebhookUrl), i.formsubmitEmail && "https://formsubmit.co", analytics && "https://www.google-analytics.com https://www.googletagmanager.com https://region1.google-analytics.com", i.clarityProjectId && "https://*.clarity.ms", i.metaPixelId && "https://www.facebook.com"],
-  "frame-src": ["https://www.google.com https://maps.google.com", i.calendlyUrl && "https://calendly.com"],
+  "frame-src": ["https://www.google.com https://maps.google.com"],
   "form-action": ["'self'", "mailto:"],
   "base-uri": ["'self'"],
   "object-src": ["'none'"],

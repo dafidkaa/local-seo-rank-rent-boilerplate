@@ -1,41 +1,38 @@
-# DESIGN BRIEF — Swimming Pool Construction & Care
+# Design brief — Swimming pool construction and care
 
-> **Wired in code:** `themePreset("cleaning")` -> fresh blue #0369a1 / cyan #06b6d4 | Plus Jakarta Sans + DM Sans | round corners, gradient CTAs, solid nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("cleaning")` -> primary #0c5c8c, accent #0a7f96 | Plus Jakarta Sans + DM Sans | radius `round`, nav `solid`, hero `split`.
+> No dedicated preset. Closest: `cleaning` (clear blue and aqua). Override `personality: { radius: "soft", nav: "solid", hero: "photo" }` so a full-bleed photograph of a finished pool leads. For a builder whose brand is not blue use `construction`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Turquoise serenity with construction backbone. Resort photography, contractor credibility.
+Turquoise calm with a construction backbone. Resort photography, contractor credibility.
 
 ## Palette & accent discipline
-Preset palette: fresh blue #0369a1 / cyan #06b6d4. Cyan belongs to the water photography; use it in UI only for CTAs and depth markers.
+Preset palette: clear blue #0c5c8c and aqua #0a7f96 on a cool paper #f2f8fa. Aqua belongs to the water in the photographs; in the interface it is for the main action and small marks only.
 
 ## Typography
-Preset pairing: **Plus Jakarta Sans + DM Sans** (weights wired automatically).
-Optional premium upgrade: **Geometric Modern — Outfit + Work Sans** — set `fontDisplay`/`fontBody` AND
-`fontsHref: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Work+Sans:wght@400;500;600;700;800&display=swap"` (this family set needs an explicit URL).
+Preset fonts: **Plus Jakarta Sans** for headings (weight 700) and **DM Sans** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Slider hero — finished pools at golden hour; water photography is the brand. Solid nav (overlay optional for luxury builders).
-- Primary CTA: **"Design Your Pool"** | Secondary: **"Get a Build Quote"**
-- Form strategy: **premium — popup inquiry modal from CTAs; embedded form only on the contact page**
+With the `hero: "photo"` override: one full-bleed photograph of a pool the client built, in low sun or at dusk with the lights on. Solid header with the utility bar.
+- `hero.title`: "Pool builders in <city>". `hero.text`: a hard fact, such as the year founded or the licence.
+- Main action (`business.cta`): "Get a build quote". Second action: the phone number.
+- Reword `process.steps` in `src/i18n/<locale>.ts` for a build: design, excavation, shell, finish, filling.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a pool builder the weight goes on photographs of finished pools, the build timeline and the finishes.
 
-## Signature sections (build these well)
-1. Build timeline: design, excavation, shell, finish, water (with real durations)
-2. Portfolio gallery with lightbox — finished pools, lighting at dusk
-3. Finishes & materials comparison (tile/pebble/quartz) table
-4. Maintenance plans upsell band for the recurring long-tail
+## Signature sections (put the real content here)
+1. Process steps rewritten as the build, with real durations in the service `intro`. Say what weather and permits do to the schedule.
+2. `gallery`: finished pools, wide, all the client's own. `beforeAfter` for renovations.
+3. Finishes as sub-services (tile, pebble, quartz), each `body` covering cost, lifespan and upkeep.
+4. Maintenance plans as a service with a real `priceFrom`: the recurring work.
 
 ## Imagery direction
-Water texture macro, infinity edges, pools at dusk with lighting, construction stage shots.
+Water texture in macro, infinity edges, pools at dusk with lighting, construction-stage photographs.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "infinity pool sunset luxury"
 - "pool water texture ripples"
 - "backyard pool lighting dusk"
@@ -43,17 +40,17 @@ Water texture macro, infinity edges, pools at dusk with lighting, construction s
 - "pool tile mosaic underwater"
 - "pool deck loungers modern"
 
-**Never:** crowded public pools, inflatable-flamingo kitsch, chlorine-blue oversaturation.
+**Never:** crowded public pools, inflatable-flamingo kitsch, oversaturated chlorine blue.
 
 ## Copy tone
-Resort dreams, contractor specifics. Sell the evening swim, spec the rebar.
+The evening swim, then the specification. Describe the result, then the rebar.
 
 ## Do
-- Full-bleed water imagery sections — let one breathe per page
-- Before/after for renovations
-- Show build stages honestly; trust is poured with the shell
+- Show the build stages honestly
+- Use wide photographs: pools need width
+- State what the quote includes: excavation, electrics, landscaping, cover
 
 ## Don't
-- Renders presented as finished work
-- Hiding timeline realities
-- Tiny gallery images; pools demand width
+- Renders or another builder's pool presented as finished work
+- Hiding the timeline realities
+- Tiny gallery images

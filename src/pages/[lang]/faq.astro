@@ -23,7 +23,7 @@ const crumbs = [
 ];
 const meta = seo({ locale, path: "faq", title: P("title"), description: P("description") });
 meta.schema = [
-  webPageSchema(locale, meta.title, meta.canonical, meta.description, "FAQPage"),
+  webPageSchema(locale, meta.title, meta.canonical, meta.description),
   breadcrumbSchema(crumbs.map((c) => ({ name: c.name, url: buildCanonical(locale, c.url) })))
 ];
 const general = localizedFaq(site.faq, locale);
@@ -34,9 +34,9 @@ const byService = site.allServices
 
 <BaseLayout seo={meta}>
   <Hero title={P("h1")} text={P("lead")} locale={locale} breadcrumbs={crumbs} />
-  <FaqSection title={P("general")} items={general} group="faq-general" />
+  <FaqSection title={P("general")} items={general} schemaItems={[...general, ...byService.flatMap((group) => group.items)]} group="faq-general" />
   {byService.map((group, i) => (
-    <FaqSection title={group.title} items={group.items} group={`faq-${group.id}`} tone={i % 2 === 0 ? "sunk" : "plain"} />
+    <FaqSection title={group.title} items={group.items} schemaItems={[]} group={`faq-${group.id}`} tone={i % 2 === 0 ? "sunk" : "plain"} />
   ))}
   <FinalCta locale={locale} />
 </BaseLayout>

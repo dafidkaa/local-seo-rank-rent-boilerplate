@@ -51,7 +51,7 @@ const q = (key: string) => blocks<{ q: string; a: string }>(`pages.serviceArea.$
       <MapEmbed query={`${siteConfig.business.city}, ${siteConfig.business.region}`} title={P("map")} />
     </div>
   </section>
-  <FaqSection title={P("faq")} items={[q("faqTowns"), q("faqOutside")]} group="area-faq" />
+  <FaqSection title={P("faq")} items={[q("faqTowns"), q("faqOutside")]} schemaItems={[]} group="area-faq" />
   <FinalCta locale={locale} />
 </BaseLayout>
 

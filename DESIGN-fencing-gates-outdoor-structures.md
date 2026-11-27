@@ -1,39 +1,38 @@
-# DESIGN BRIEF — Fencing, Gates & Outdoor Structures
+# Design brief — Fencing, gates and outdoor structures
 
-> **Wired in code:** `themePreset("landscaping")` -> forest green #166534 / amber #d97706 | Outfit + Inter | soft corners, gradient CTAs, solid nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("landscaping")` -> primary #1d5234, accent #cf8414 | Bitter + Figtree | radius `soft`, nav `solid`, hero `photo`.
+> The `landscaping` preset is shared with lawn, tree and garden trades. No override is needed for fencing.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Straight lines, tidy yards, weekend-proof honesty. The most geometric of the outdoor trades.
+Straight lines, tidy yards, plain honesty. The most geometric of the outdoor trades.
 
 ## Palette & accent discipline
-Preset palette: forest green #166534 / amber #d97706. Amber for CTAs and material-table highlights; forest green carries the outdoor trust.
+Preset palette: forest green #1d5234 and harvest ochre #cf8414 on paper #f5f6ee. Ochre is for the main action and small marks; green carries the outdoor trust.
 
 ## Typography
-Preset pairing: **Outfit + Inter** (weights wired automatically).
+Preset fonts: **Bitter** for headings (weight 650) and **Figtree** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero + embedded quote form — one clean fence-line at an angle. Solid nav.
-- Primary CTA: **"Get a Fence Quote"** | Secondary: **"See Materials"**
-- Form strategy: **standard — embedded hero/contact forms plus popup CTAs on inner pages**
+Photo hero: one clean fence line photographed at an angle. Solid header with the utility bar.
+- `hero.title`: "Fencing contractors in <city>". `hero.text`: a hard fact, such as the year founded or the workmanship warranty.
+- Main action (`business.cta`): "Get a fence quote". Second action: the phone number.
+- Every estimate button opens the form dialog; the same form closes each page and sits on the contact page.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For fencing the weight goes on the materials, the photographs of finished runs and the local rules.
 
-## Signature sections (build these well)
-1. Material comparison table — wood vs metal vs composite (cost, lifespan, upkeep)
-2. Gallery by material/style with lightbox — buyers browse by look
-3. Property-line & permits explainer — the FAQ gold of this niche
-4. Warranty/workmanship panel with plain terms
+## Signature sections (put the real content here)
+1. Materials as services or sub-services (timber, metal, composite): each `intro` or `body` gives lifespan, upkeep and the cost per metre or foot when the client states it.
+2. `gallery` per material, with wide photographs. Buyers choose by look. `beforeAfter` for replacement jobs.
+3. `faq` on boundaries, permits, height limits and neighbours, with local rules in location `knowledge`. Say who to check with; do not give legal advice.
+4. `commitments`: the workmanship warranty in plain terms, post depth and fixings, cleanup.
 
 ## Imagery direction
-Fence lines at perspective angle, gate hardware close-up, fresh posts and levels, finished yards.
+Fence lines at a perspective angle, gate hardware close-ups, fresh posts and levels, finished yards.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "wooden fence backyard perspective"
 - "modern metal gate detail"
 - "fence post installation level"
@@ -41,17 +40,17 @@ Fence lines at perspective angle, gate hardware close-up, fresh posts and levels
 - "garden pergola timber"
 - "white picket fence house"
 
-**Never:** warped DIY fails, catalog renders, lumberyard stock.
+**Never:** warped DIY failures, catalogue renders, lumberyard stock.
 
 ## Copy tone
-Measured, material-literate, plain about costs per meter/foot.
+Measured, material-literate, plain about costs per metre or foot.
 
 ## Do
-- Lead with the comparison table — it is the niche's decision engine
-- Before/after slider for replacement jobs
-- Map + location pills; fencing is hyper-local
+- Lead each material page with the facts a buyer compares: cost, lifespan, upkeep
+- Name the towns: fencing is a short-distance trade, and the location pages matter
+- Use wide photographs: fences need width
 
 ## Don't
-- Overusing green — it is structure, not wallpaper
-- Skipping permit/boundary questions in FAQ
-- Tiny gallery thumbnails; fences need width
+- Green as wallpaper: it is structure
+- Skipping the permit and boundary questions in `faq`
+- Warranty terms or lifespans the client has not put in writing

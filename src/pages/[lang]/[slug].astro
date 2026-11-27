@@ -42,7 +42,8 @@ const crumbs = [
 const absCrumbs = crumbs.map((c) => ({ name: c.name, url: buildCanonical(locale, c.url) }));
 
 const generic = (key: string) => blocks<{ q: string; a: string }>(`pages.service.${key}`, locale, vars);
-const faqs = [...localizedFaq(service.faq, locale), generic("faqArea"), generic("faqBook")];
+const ownFaqs = localizedFaq(service.faq, locale);
+const faqs = [...ownFaqs, generic("faqArea"), generic("faqBook")];
 
 const meta = seo({
   locale,
@@ -101,7 +102,7 @@ const others = site.allServices.filter((s) => s.id !== service.id);
 
   <ProcessSection title={P("process")} steps={steps} />
 
-  <FaqSection title={P("faq")} lead={P("faqLead")} items={faqs} group="service-faq" />
+  <FaqSection title={P("faq")} lead={P("faqLead")} items={faqs} schemaItems={ownFaqs} group="service-faq" />
 
   <section class="section section-light">
     <div class="container service-links">

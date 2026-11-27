@@ -78,6 +78,7 @@ const mapQuery = location.mapEmbedQuery ?? `${location.name}, ${location.region}
 
   <section class="section">
     <div class="container location-body">
+      {(location.knowledge || (location.attractions?.length ?? 0) > 0) && (
       <div class="location-copy">
         <h2>{P("local")}</h2>
         {location.knowledge && <p class="lead">{location.knowledge}</p>}
@@ -90,6 +91,7 @@ const mapQuery = location.mapEmbedQuery ?? `${location.name}, ${location.region}
           </div>
         )}
       </div>
+      )}
       <MapEmbed query={mapQuery} title={P("map")} />
     </div>
   </section>
@@ -110,7 +112,7 @@ const mapQuery = location.mapEmbedQuery ?? `${location.name}, ${location.region}
 
   <ProcessSection title={P("process")} steps={steps} />
 
-  <FaqSection title={P("faq")} items={faqs} group="location-faq" />
+  <FaqSection title={P("faq")} items={faqs} schemaItems={[]} group="location-faq" />
 
   <section class="section section-light">
     <div class="container location-services">
@@ -126,6 +128,11 @@ const mapQuery = location.mapEmbedQuery ?? `${location.name}, ${location.region}
   .location-body {
     display: grid;
     grid-template-columns: var(--split-wide-narrow);
+  }
+  .location-body:not(:has(.location-copy)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .location-body {
     gap: var(--split-gap);
     align-items: start;
   }

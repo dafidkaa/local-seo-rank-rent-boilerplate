@@ -1,39 +1,37 @@
-# DESIGN BRIEF — Pet Care & Veterinary
+# Design brief — Pet care and veterinary
 
-> **Wired in code:** `themePreset("pet-care")` -> teal #0d9488 / coral #f97316 | Nunito + Inter | round corners, gradient CTAs, solid nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("pet-care")` -> primary #0f6a62, accent #f58a4b | Nunito + Nunito Sans | radius `round`, nav `solid`, hero `split`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
 Warm competence. Playful at the edges, clinical where it counts.
 
 ## Palette & accent discipline
-Preset palette: teal #0d9488 / coral #f97316. Coral for CTAs and playful chips; teal holds the medical trust.
+Preset palette: teal #0f6a62 and coral #f58a4b on paper #f4f9f7. Coral is for the main action and small marks; teal holds the medical trust.
 
 ## Typography
-Preset pairing: **Nunito + Inter** (weights wired automatically).
+Preset fonts: **Nunito** for headings (weight 800) and **Nunito Sans** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero — one great animal portrait + warm H1. Solid nav. (Pets are the one hero where a face always wins.)
-- Primary CTA: **"Book a Visit"** | Secondary: **"Meet the Team"**
-- Form strategy: **standard — embedded hero/contact forms plus popup CTAs on inner pages**
+Split hero: copy on the light ground beside one good animal portrait. Solid header with the utility bar. Pets are the one hero where a face always works.
+- `hero.title`: "Veterinary clinic in <city>" or "Dog grooming in <city>". `hero.text`: a hard fact, such as the year opened or the opening hours.
+- Main action (`business.cta`): "Book a visit". Second action: the phone number.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) for appointments.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a clinic or groomer the weight goes on the services by animal and need, and on clear out-of-hours information.
 
-## Signature sections (build these well)
-1. Services by pet type — tab or chip filter (dogs/cats/exotics)
-2. Team cards WITH animals — the one niche where staff photos convert
-3. Facility tour gallery — exam rooms, grooming stations, boarding suites
-4. Wellness plan ComparisonTable — puppy/adult/senior tiers
+## Signature sections (put the real content here)
+1. Services by animal or by need (dogs, cats, exotics; grooming, boarding, surgery), each with its own `intro` and a real `priceFrom`.
+2. `gallery` of the facility: exam rooms, grooming stations, boarding areas.
+3. `facts` and the utility bar: opening hours and the real out-of-hours arrangement. Say whether the clinic covers nights itself or refers to an emergency hospital.
+4. `faq`: vaccinations, what to bring, costs, and end-of-life care, written with great gentleness. There is no team component; build one from config data if the practice needs profiles.
 
 ## Imagery direction
-Candid pets (head tilts, paws macro), gentle exam moments, grooming results, play areas.
+Candid pets (head tilts, paws in macro), gentle exam moments, grooming results, play areas.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "dog head tilt portrait studio"
 - "veterinarian examining cat gentle"
 - "puppy paws closeup"
@@ -41,17 +39,17 @@ Candid pets (head tilts, paws macro), gentle exam moments, grooming results, pla
 - "cat relaxing clinic"
 - "pets playing daycare"
 
-**Never:** cone-of-shame sad pets, surgical scenes, stocky white-coat poses.
+**Never:** cone-of-shame sad pets, surgical scenes, stock people in white coats presented as the team.
 
 ## Copy tone
 Talks to the human, winks at the pet. Medical facts in plain words.
 
 ## Do
-- Round radius + coral chips = the friendly layer
-- Emergency info findable in 2 seconds (header + footer)
-- Real team-and-their-pets photos beat any stock
+- Keep the round radius and the coral button: that is the friendly layer
+- Make emergency information findable in two seconds: utility bar, `facts`, contact page
+- Use real photographs of the team with their animals in place of any stock
 
 ## Don't
 - Paw-print wallpaper patterns
-- Mixing grooming-cute and surgery-serious in one section
-- Hiding euthanasia/serious-care pages — handle with funeral-grade gentleness
+- Promising a treatment outcome, or mixing grooming-cute and surgery-serious in one section
+- `emergencyService: true` unless the practice itself answers at any hour

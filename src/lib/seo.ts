@@ -157,8 +157,6 @@ export const localBusinessSchema = (locale: string, image?: string): SchemaNode 
   });
 };
 
-export const organizationSchema = localBusinessSchema;
-
 export const websiteSchema = (locale: string): SchemaNode => ({
   "@type": "WebSite",
   "@id": ids.website,
@@ -168,8 +166,6 @@ export const websiteSchema = (locale: string): SchemaNode => ({
   publisher: ref(ids.business),
   description: t(siteConfig.business.description, locale)
 });
-
-export const searchActionSchema = websiteSchema;
 
 export const webPageSchema = (
   locale: string,

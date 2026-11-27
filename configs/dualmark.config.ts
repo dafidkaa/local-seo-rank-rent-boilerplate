@@ -32,7 +32,6 @@ export type Fact = FactOf<Locale>;
 export type BlogCategory = BlogCategoryOf<Locale>;
 export type Commitment = CommitmentOf<Locale>;
 export type FaqItem = FaqItemOf<Locale>;
-export type HeroSlide = Hero;
 
 export const siteConfig = {
   siteUrl: "https://dualmark.dev",
@@ -188,10 +187,8 @@ export const siteConfig = {
     clarityProjectId: "",
     googleAdsConversionId: "",
     metaPixelId: "",
-    calendlyUrl: "",
     crmWebhookUrl: "",
     formsubmitEmail: "",
-    reviewWidgetEmbedHtml: "",
     googleMapEmbedUrl: "",
     googleSiteVerification: "",
     bingSiteVerification: "",

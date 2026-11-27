@@ -1,41 +1,37 @@
-# DESIGN BRIEF — Beauty (Salons / Spas / Aesthetics)
+# Design brief — Beauty (salons, spas, aesthetics)
 
-> **Wired in code:** `themePreset("beauty")` -> plum #9d174d / rose #db2777 | Playfair Display + Jost | round corners, solid pill CTAs, overlay nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("beauty")` -> primary #7a2242, accent #b23a63 | Fraunces + DM Sans | radius `round`, nav `solid`, hero `split`.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Sensorial, airy, editorial. Soft light, texture close-ups, unhurried pacing — a magazine spread that books appointments.
+Sensorial, airy, editorial. Soft light, texture close-ups, unhurried pacing: a magazine spread that takes bookings.
 
 ## Palette & accent discipline
-Preset palette: plum #9d174d / rose #db2777. Rose for pill CTAs and small highlights. Let photography carry the color; UI stays quiet around it.
+Preset palette: rosewood #7a2242 and rose #b23a63 on warm blush #fbf4f3. Rose is for the main action and small marks. Photography carries the colour; the interface stays quiet around it.
 
 ## Typography
-Preset pairing: **Playfair Display + Jost** (weights wired automatically).
-Optional premium upgrade: **Luxury Serif — Cormorant + Montserrat** — set `fontDisplay`/`fontBody` AND
-`fontsHref: "https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"` (this family set needs an explicit URL).
+Preset fonts: **Fraunces** for headings (weight 450) and **DM Sans** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Slider hero with overlay nav — 3 editorial slides (signature treatment, ambience, results). Dots only, slow Ken Burns.
-- Primary CTA: **"Book an Appointment"** | Secondary: **"View Treatments"**
-- Form strategy: **premium — popup inquiry modal from CTAs; embedded form only on the contact page**
+Split hero: copy on the blush ground beside one photograph of a treatment or of the room. Solid header. The round radius gives pill-shaped buttons.
+- `hero.title`: "Hair salon in <city>" or "Day spa in <city>". `hero.text`: a hard fact, such as the year opened or the opening hours.
+- Main action (`business.cta`): "Book an appointment". Second action: the phone number.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) for bookings.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a salon the weight goes on the treatment pages: the service list works as the treatment menu.
 
-## Signature sections (build these well)
-1. Treatment menu — elegant list layout (name, duration, from-price) over cards
-2. Results gallery with lightbox (service.gallery) — skin/hair/nails close-ups
-3. Ambience section — full-bleed interior photo with one floating quote
-4. Gift card / package CTA band in the accent-light tint
+## Signature sections (put the real content here)
+1. Treatments as services and sub-services: name, duration in `short`, real `priceFrom`. The sub-service list on each service page reads as a menu.
+2. `gallery` on treatment pages: close-ups of the salon's own results, with the client's consent.
+3. `commitments`: products used, patch-test policy, cancellation terms, hygiene. Specific enough to be held to.
+4. `hero.image` and `brand.images.about`: the room itself, in soft natural light. Gift cards and packages are a service entry, not a banner.
 
 ## Imagery direction
-Soft natural light, treatment close-ups, botanical/towel/stone textures, serene interiors. Editorial portraits welcome here (the exception to the faces rule).
+Soft natural light, treatment close-ups, botanical, towel and stone textures, serene interiors. Editorial portraits are welcome here, with the model's consent.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "spa treatment ambience candles"
 - "salon interior soft light"
 - "facial treatment closeup serene"
@@ -46,14 +42,14 @@ Soft natural light, treatment close-ups, botanical/towel/stone textures, serene 
 **Never:** clinical white boxes, duck-face selfies, harsh flash photography.
 
 ## Copy tone
-Second person, sensory verbs, short lines. Sell the feeling, list the facts.
+Second person, sensory verbs, short lines. Describe the feeling, list the facts.
 
 ## Do
-- Round everything — the pill buttons and 26px cards are the brand
-- Extra line-height and letter-space on eyebrows; airiness is the aesthetic
-- Overlay nav + slider is mandatory; this is the flagship premium treatment
+- Keep the round radius: the pill buttons are part of the brand
+- Give every treatment a real duration and a real price
+- Answer patch tests, aftercare and how long results last in `faq`
 
 ## Don't
-- Dense grids — max 3 columns, ever
-- Discount-shouting (50% OFF!!) — premium pricing language only
-- More than one dark section per page
+- Discount shouting ("50% OFF"): state prices calmly
+- Retouched results, results from another salon, or before and after photographs without consent
+- Medical claims for cosmetic treatments ("removes wrinkles permanently")

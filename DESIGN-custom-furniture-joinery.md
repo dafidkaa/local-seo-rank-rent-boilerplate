@@ -1,41 +1,38 @@
-# DESIGN BRIEF — Custom Furniture & Joinery
+# Design brief — Custom furniture and joinery
 
-> **Wired in code:** `themePreset("luxury")` -> ink #1c1917 / champagne #b45309 | Playfair Display + Inter | sharp corners, solid CTAs, overlay nav.
-> Read **DESIGN-SYSTEM.md** first — it carries the global rules (type, nav variants,
-> buttons, motion, imagery, anti-slop checklist). This brief adds the niche layer.
+> **Wired in code:** `themePreset("luxury")` -> primary #1d1a17, accent #a9834a | Bodoni Moda + Jost | radius `sharp`, nav `overlay`, hero `photo`.
+> No dedicated preset. Closest: `luxury` (ink, champagne, serif display, overlay header). No override is needed; replace the accent only when the workshop has its own colour.
+> Read **DESIGN-SYSTEM.md** first. It holds the rules every site follows (copy, layout, type,
+> colour, motion, photographs). This brief adds the trade-specific layer.
 
 ## Positioning & feel
-Craft, provenance, patience. Wood grain macro, charcoal backdrops, champagne accents — a portfolio first, a website second.
+Craft, provenance, patience. Wood grain in macro, dark backdrops, champagne marks: a portfolio first, a website second.
 
 ## Palette & accent discipline
-Preset palette: ink #1c1917 / champagne #b45309. Champagne bronze for hairline rules, CTAs, and numbered process steps. Never fills.
+Preset palette: ink #1d1a17 and champagne #a9834a on paper #f7f5f0. Champagne is for the main action and small marks (the numbered steps). Never a fill.
 
 ## Typography
-Preset pairing: **Playfair Display + Inter** (weights wired automatically).
-Optional premium upgrade: **Luxury Serif — Cormorant + Montserrat** — set `fontDisplay`/`fontBody` AND
-`fontsHref: "https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap"` (this family set needs an explicit URL).
+Preset fonts: **Bodoni Moda** for headings (weight 500) and **Jost** for body text. Both are downloaded at build time and self-hosted.
 
 ## Navigation & hero
-Static hero, overlay nav — one piece, perfectly lit, serif H1. The quietest, most gallery-like hero in the catalog.
-- Primary CTA: **"Commission a Piece"** | Secondary: **"Visit the Workshop"**
-- Form strategy: **premium — popup inquiry modal from CTAs; embedded form only on the contact page**
+Photo hero with the header set inside the photograph (overlay nav, solid on scroll): one piece, well lit, under a serif `h1`.
+- `hero.title`: "Bespoke furniture makers in <city>". `hero.text`: a hard fact, such as the year the workshop opened.
+- Main action (`business.cta`): "Discuss a commission". Second action: the phone number.
+- Reword the shared estimate wording in `src/i18n/<locale>.ts` (`cta.*`, `form.*`, `process.steps`) for commissions.
 
 ## Section rhythm
-Follow the standard service/location templates (hero -> quick answer -> stats ->
-sub-services -> signs -> pros/cons -> comparison -> why-us -> process -> gallery ->
-area -> FAQ -> CTA) with the cadence rules from DESIGN-SYSTEM.md s6. Emphasize the
-signature sections below; cut anything that would be filler for this niche.
+The templates fix the order: hero with the facts row, services, commitments, process, service area, reviews when real ones exist, FAQ, closing form. A section whose config field is empty is not rendered, so cut by leaving a field empty, not by editing a template. For a workshop the weight goes on large photographs of finished pieces and on the materials.
 
-## Signature sections (build these well)
-1. Large-format portfolio gallery — one piece per viewport row, captioned (material, finish, year)
-2. Materials story split sections — grain macro + a paragraph per timber
-3. Commission process: consultation, sketch, build, delivery, with real lead times
-4. Workshop tour band — dark section, tools and benches in low light
+## Signature sections (put the real content here)
+1. `gallery` on every service: finished pieces photographed in real interiors, with alt text that names the timber and the finish.
+2. Service `intro` per type of piece (kitchens, wardrobes, tables): timbers, joints, finishes. A sub-service `body` per timber or range.
+3. Process steps rewritten as a commission: consultation, drawing, build, delivery, with the real lead times.
+4. `commitments`: lead time, deposit terms, the guarantee on the joinery, where the timber comes from.
 
 ## Imagery direction
-Joinery detail macro, wood grain, hand tools, workshop window light, finished pieces styled in real interiors.
+Joinery detail in macro, wood grain, hand tools, workshop window light, finished pieces in real interiors.
 
-**Unsplash starting queries** (verify every result actually shows the subject):
+**Photograph search terms** (verify that every result shows the subject). Client photographs first; stock only as stand-ins.
 - "woodworking joinery detail macro"
 - "walnut wood grain texture"
 - "craftsman workshop window light"
@@ -43,17 +40,17 @@ Joinery detail macro, wood grain, hand tools, workshop window light, finished pi
 - "chisel hand tool woodwork"
 - "dovetail joint closeup"
 
-**Never:** flat-pack vibes, catalogue white-box shots, sawdust chaos.
+**Never:** flat-pack looks, catalogue white-box shots, sawdust chaos, another maker's piece.
 
 ## Copy tone
-First-person plural, slow sentences, material vocabulary. Price as investment.
+First person plural, slow sentences, the vocabulary of the material. Price stated as what it buys.
 
 ## Do
-- Whitespace maximalism — one idea per section
-- Gallery + lightbox everywhere; images at 3:2, minimum 1600px
-- Popup inquiry only; an embedded form would cheapen the page
+- One idea per section and plenty of space around the photographs
+- Photographs at 3:2 and at least 1600 pixels wide
+- Keep the serif display face: it is the brand
 
 ## Don't
-- Discounts, urgency, countdowns — poison for this positioning
-- More than 2 CTAs per page
-- Sans-serif display override; the serif IS the brand
+- Discounts, urgency or countdowns
+- "Handmade" or "solid wood" for machine-cut or veneered parts
+- A timber certification the workshop does not hold

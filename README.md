@@ -41,7 +41,7 @@ downloads the theme's fonts into `public/fonts/`, so it needs network access onc
 `docs/template-requirements-map.md` lists, per template, the config fields it reads, what
 happens when a field is empty, its JSON-LD and its indexing rule.
 
-### Search and answer-engine layer
+### Search, answer-engine and AI layer (SEO, AEO, GEO)
 
 - Title, description, canonical and Open Graph on every page; hreflang alternates with
   `x-default`, including translated service and location slugs.
@@ -53,7 +53,8 @@ happens when a field is empty, its JSON-LD and its indexing rule.
 - `robots.txt` with a Content-Signal line and separate groups for AI search bots and AI
   training bots, driven by `siteConfig.ai`.
 - `llms.txt`, `llms-full.txt`, a Markdown twin of every page, and an agent skill under
-  `/.well-known/agent-skills/` that describes how to request an estimate.
+  `/.well-known/agent-skills/` that describes how to request an estimate. The form in
+  the estimate dialog carries WebMCP attributes as a progressive enhancement.
 - Sub-service pages without `body` or `faq` are published `noindex` and left out of the
   sitemap, so thin pages do not reach the index.
 
@@ -86,8 +87,8 @@ Give `PROMPT.md` to an AI agent, or follow the same steps by hand:
    the basic questions and writes a starting config.
 2. **Theme.** Spread a preset into `brand` (`...themePreset("home-services")`) and read the
    matching `DESIGN-[niche].md`. Override single colours when the client has its own.
-   `npm run check:themes` checks the presets in `src/lib/themes.ts`, not overrides in
-   the config, so check overridden colours for contrast yourself.
+   `npm run check:themes` checks every preset and the active config's `brand`, so run it
+   after overriding a colour.
 3. **Per-service content.** Give every service its own `intro`, a `priceFrom` when the
    client states one, and `faq`. Give every sub-service a `body` or `faq`. Pages that
    differ only by a swapped noun are thin content.
