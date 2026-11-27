@@ -1,207 +1,176 @@
-# Premium Local SEO Rank-and-Rent Boilerplate (Astro 4 + Tailwind CSS v4)
+# Local SEO site boilerplate
 
-A production-grade, highly optimized, **config-driven static site generator** built with **Astro 4** and **Tailwind CSS v4**. This boilerplate is designed specifically for Rank-and-Rent workflows: clone, configure a single `site.config.ts` file, and deploy to create beautiful, $10k-quality local business websites for any niche + location combination.
+A boilerplate that turns one config file into a complete local-business lead-generation
+site. Astro 4, static output, route-based i18n, no client framework. The repository ships
+with a fictional demo (a plumbing company in Austin, Texas, in English and Croatian) that
+you replace with a real business's facts, photographs and copy.
 
-With built-in support for dual-language setups (EN + HR), full JSON-LD schema coverage (FAQPage/HowTo emitted from visible content), hreflang with translated slugs, dynamic sitemaps with per-URL alternates, dynamic robots.txt + llms.txt, niche theme presets, an i18n content-block system (all page copy lives in locale files — no template edits per niche), zero-backend lead delivery via formsubmit.co, scroll-reveal animations, and AEO components (short-answer blocks, pros/cons, comparison tables, count-up stats, galleries, before/after sliders), this boilerplate is fully prepared to be used by AI coding assistants (like Cursor, Claude, or Copilot) with the included `PROMPT.md` master brief. Minimal client-side JS (vanilla, no framework runtime) keeps Core Web Vitals green.
+## Quick start
 
----
-
-## 🚀 The 30-Minute Clone & Launch Workflow
-
-This boilerplate is designed for ultra-fast deployment. By combining a single-file configuration with AI-ready prompts, you can go from zero to a live, premium local business site in under 30 minutes:
-
-```mermaid
-graph TD
-    A[1. Clone Repo] --> B[2. Copy PROMPT.md Master Brief]
-    B --> C[3. Paste into AI Chat with Niche + Location]
-    C --> D[4. AI Populates site.config.ts & en.ts/hr.ts]
-    D --> E[5. Run Build & Deploy to Cloudflare Pages]
+```bash
+npm install
+npm run dev        # http://localhost:4321
 ```
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/dafidkaa/local-seo-rank-rent-boilerplate.git my-niche-site
-   cd my-niche-site
-   npm install
-   ```
+Edit `src/site.config.ts` (the file is commented field by field), then:
 
-2. **Configure Niche & Location:**
-   - Open `PROMPT.md` in the root of the project.
-   - Copy the entire prompt.
-   - Paste it into **Cursor** (using Composer/Agent mode) or **Claude Projects**.
-   - Specify your target **Niche** (e.g., Plumbing, Towing, Roofing, Dental), **Location** (e.g., Austin TX, Zagreb HR), and **Languages** (EN, HR, or both).
+```bash
+npm run build      # astro check, astro build, postbuild, verify
+```
 
-3. **AI Generation:**
-   - The AI will read the corresponding niche design brief (e.g., `DESIGN-construction.md` for roofing, `DESIGN-beauty.md` for dental).
-   - It will automatically rewrite `src/site.config.ts` and `src/i18n/en.ts` (and `hr.ts` if dual-language) — including the `blocks:` content sections that hold ALL page body copy — with highly relevant, 1,500-word density, localized copywriting, and Unsplash photography URLs.
+A build is finished only when the last line reads `[verify] … 0 errors`. Output is in
+`dist/`. Node 20.11 or newer is required; the hosting configs use Node 22. The first run
+downloads the theme's fonts into `public/fonts/`, so it needs network access once.
 
-4. **Verify & Build:**
-   ```bash
-   npm run build
-   ```
-   The static build generates **140+ highly optimized pages** in seconds with **0 errors and 0 warnings**.
+## What you get
 
-5. **Deploy:**
-   - Connect the repository to **Cloudflare Pages** or **Vercel**.
-   - Your premium local SEO site is live!
+### Page types
 
----
-
-## 🛠️ Tech Stack & Architecture
-
-| Technology | Purpose | Key Benefits |
+| Page | URL (demo) | Built from |
 |---|---|---|
-| **Astro 4** | Static Site Generator (SSG) | HTML-first, ultra-fast builds, zero client-side JS runtime by default. |
-| **Tailwind CSS v4** | Utility-First CSS Framework | Lightning-fast compilation, modern CSS-first configuration, native CSS variables. |
-| **TypeScript** | Type-Safe Architecture | Safe refactoring, strict config auto-completion, and error-free build checks. |
-| **Flat i18n System** | Dual-Language Translation | Flat JSON files (`en.ts`, `hr.ts`) easily populated by AI without nested syntax errors. |
-| **Cloudflare Pages** | Hosting & CI/CD | Free global CDN hosting, instant edge cache, and automated GitHub deployments. |
+| Homepage | `/en/` | `hero`, `facts`, services, `commitments`, towns, `faq`, latest posts |
+| Services hub | `/en/services/` | every service with its sub-services |
+| Service | `/en/drain-cleaning/` | service `short`, `intro`, `priceFrom`, `faq`, `gallery`, `beforeAfter` |
+| Sub-service | `/en/drain-cleaning/kitchen-drain-cleaning/` | child `short`, `body`, `faq` |
+| Location | `/en/plumbing-in-austin/` | location `detail`, `knowledge`, `attractions`, map |
+| Service area | `/en/service-area/` | all locations |
+| About, contact, questions | `/en/about/` … | business facts, `commitments`, hours, all FAQs |
+| Blog | `/en/blog/`, `/en/blog/<post>/` | Markdown in `src/content/blog/<locale>/` |
+| Legal | `/en/privacy-policy/` … | Markdown in `src/content/legal/<locale>/` |
 
----
+`docs/template-requirements-map.md` lists, per template, the config fields it reads, what
+happens when a field is empty, its JSON-LD and its indexing rule.
 
-## 🎨 Design System & Theme Engine
+### Search and answer-engine layer
 
-The visual layer is **driven entirely by the niche theme preset** — change one line and the whole site (colors, fonts, corner language, button shape, navigation treatment, photo overlays, shadows) re-skins itself. Nothing is hardcoded in templates; every surface, border, shadow, and overlay is derived from the brand colors at build time via `color-mix`.
+- Title, description, canonical and Open Graph on every page; hreflang alternates with
+  `x-default`, including translated service and location slugs.
+- One JSON-LD `@graph` per page: `WebSite`, the business (the schema.org subtype set in
+  `business.schemaType`), plus `WebPage`, `Service`, `BreadcrumbList`, `BlogPosting`,
+  `AboutPage`, `ContactPage` as the page requires. FAQ sections emit `FAQPage` from their
+  visible questions. `Review` markup is emitted only when `reviews.items` holds real reviews.
+- `sitemap.xml` with hreflang alternates, containing indexable pages only.
+- `robots.txt` with a Content-Signal line and separate groups for AI search bots and AI
+  training bots, driven by `siteConfig.ai`.
+- `llms.txt`, `llms-full.txt`, a Markdown twin of every page, and an agent skill under
+  `/.well-known/agent-skills/` that describes how to request an estimate.
+- Sub-service pages without `body` or `faq` are published `noindex` and left out of the
+  sitemap, so thin pages do not reach the index.
 
-*   **17 niche theme presets** (`src/lib/themes.ts`) — `home-services`, `medical`, `legal`, `beauty`, `real-estate`, `automotive`, `construction`, `cleaning`, `landscaping`, `pet-care`, `fitness`, `education`, `transportation`, `security`, `events`, `funeral`, `luxury`. Spread one into `brand` and override what you need.
-*   **Theme personality** — each preset carries `personality: { radius, button, nav }` that drives site-wide corner radii (`sharp`/`soft`/`round`), CTA fill (`solid`/`gradient`), and navigation treatment.
-*   **Two navigation treatments** — `solid` (utility bar + glass sticky header) for trades, or `overlay` (transparent header embedded **inside the hero**, turning glass on scroll) for premium/visual niches.
-*   **Clean dark surfaces vs. image overlays** — the accent-glow overlay is reserved for sections that sit over a real photo (hero, final CTA); plain dark sections use a clean even `--surface-dark` so they never look like a broken overlay.
-*   **`DESIGN-SYSTEM.md`** — the global visual playbook (typography, nav/hero patterns, motion rules, imagery, anti-slop checklist). Each `DESIGN-[niche].md` layers niche specifics on top.
+### Build verifier
 
-### Premium Component Suite
+`scripts/verify.mjs` runs at the end of every build and fails it on: a missing title,
+description, `lang` or absolute canonical; a duplicate title among indexable pages; anything
+other than exactly one `h1`; an unfilled `{placeholder}`, a raw i18n key, `undefined` or
+`NaN` in the text; an image without `alt` or `width`/`height`; a link or button without an
+accessible name; a broken internal link; JSON-LD that does not parse or lacks `@type`; a
+missing Markdown twin or a missing generated file. It warns on long titles, thin pages,
+skipped heading levels and duplicate descriptions. Fix what it reports; do not loosen it.
 
-*   **`HeroSlider.astro` / `Hero.astro`:** Full-bleed photo heroes with brand-derived gradient overlays, glass trust badges, dual CTAs, slider dots with an auto-advance progress fill, and **breadcrumbs integrated cleanly into the hero content** (subtle inline trail above the H1 — no clunky shelf bar).
-*   **AEO section components:** `ShortAnswer` (featured-snippet block), `ProsCons`, `ComparisonTable`, `StatsBar` (scroll-triggered count-up), `Gallery` (lightbox), and `BeforeAfter` (draggable slider) — all reusable and theme-aware.
-*   **`Icon.astro`:** A curated SVG stroke-icon set in tinted squircle chips. **No emoji icons anywhere** (a known UX anti-pattern).
-*   **`ServiceCard.astro`:** Photo-rich cards with hover zoom, lift, an accent reveal line, and localized "Learn more" CTAs.
-*   **`ProcessSection.astro` & `FaqSection.astro`:** Numbered process timeline and `<details>` FAQ accordion — both **emit their own HowTo / FAQPage JSON-LD** from the visible items, so structured data can never drift from on-page content.
-*   **`EstimateForm.astro` / `FormPopup.astro`:** A wide 2-column lead form and a global inquiry modal. Native validation, honeypot spam filter, GDPR consent, and a shared `window.submitLead()` pipeline: custom webhook → **formsubmit.co** (zero-backend) → graceful fallback. Conversion pings fire only for configured IDs.
-*   **`BlogHub.astro`:** Shared blog archive with **static, crawlable pagination** (`/blog/`, `/blog/page/2/`…) plus client-side search/filter/sort over the full corpus.
-*   **Scroll-reveal system:** Staggered entrance animations on sections and card grids, all respecting `prefers-reduced-motion`.
+### Fonts, images, scripts
 
----
+- Fonts are downloaded from Google Fonts at build time and served from `/fonts/`. No font
+  or image is loaded from a third-party origin at runtime.
+- Config image strings point at `src/assets/` or an `https://` URL. `<Img>` outputs AVIF
+  and WebP at several widths with real `width` and `height`.
+- One client script (`src/scripts/site.ts`): analytics behind consent, the lead forms, the
+  estimate dialog, the header. Pages work with JavaScript off.
+- 17 theme presets with a contrast check (`npm run check:themes`).
 
-## 📈 SEO, AEO, & GEO Features
+## Building a site for a client
 
-This boilerplate is engineered from the ground up to rank on Google (SEO), Answer Engines (AEO like Perplexity/Claude), and Generative Search (GEO like Google SGE):
+Give `PROMPT.md` to an AI agent, or follow the same steps by hand:
 
-### 1. Rich Schema Coverage (JSON-LD)
-Every page automatically injects precise structured data to establish topical authority:
-*   **`LocalBusiness`**: Configured on home, about, and contact pages with `areaServed`, `openingHours`, and contact details.
-*   **`Service`**: Configured on service and sub-service pages with provider links and service types.
-*   **`FAQPage`**: Configured on any page containing FAQs, rendering questions and answers in Google search snippets.
-*   **`HowTo`**: Embedded in the Process section to capture step-by-step rich results.
-*   **`BreadcrumbList`**: Injected on all inner pages to establish clean hierarchical crawling.
+1. **Config.** Fill `business` in `src/site.config.ts` with the client's real data. Leave
+   a field empty instead of guessing; empty fields are not rendered. `npm run setup` asks
+   the basic questions and writes a starting config.
+2. **Theme.** Spread a preset into `brand` (`...themePreset("home-services")`) and read the
+   matching `DESIGN-[niche].md`. Override single colours when the client has its own.
+   `npm run check:themes` checks the presets in `src/lib/themes.ts`, not overrides in
+   the config, so check overridden colours for contrast yourself.
+3. **Per-service content.** Give every service its own `intro`, a `priceFrom` when the
+   client states one, and `faq`. Give every sub-service a `body` or `faq`. Pages that
+   differ only by a swapped noun are thin content.
+4. **Locations.** Write `detail` and `knowledge` from what is true of each town.
+5. **Photographs.** Put the client's files in `src/assets/<client>/`, reference them as
+   `"<client>/file.jpg"`, and write alt text that describes the picture. The demo
+   photographs are Wikimedia Commons stand-ins (`src/assets/demo/CREDITS.md`).
+6. **Proof.** `facts`, `commitments` and `faq` hold only what the client confirms.
+   `reviews.items` stays empty until real, published reviews are copied in with their
+   source URL. Nothing about reviews or ratings is rendered while it is empty.
+7. **Locales.** To drop a locale, remove it from the `Locale` type and `locales` and
+   delete its values from the config. To add one, see below.
+8. **Lead delivery.** In `integrations`, in priority order:
+   `crmWebhookUrl` (JSON POST to a CRM, Zapier, Make or n8n), then `formsubmitEmail`
+   (formsubmit.co, which needs a one-time activation email confirmed), then neither: the
+   form opens the visitor's mail app addressed to `business.email`. The site never shows
+   a success state for a request that was not sent.
+9. **Build and check.** `npm run build` until `[verify] … 0 errors`, then the by-eye
+   checklist in `DESIGN-SYSTEM.md` section 10.
 
-### 2. Generative Engine Optimization (GEO) & Local Authority
-*   **Content-block system:** ALL body copy for service / location / sub-service pages lives in `src/i18n/[locale].ts` under `blocks` (with `{placeholder}` interpolation), so a new niche or language is rewritten in **one file** — never in templates. This keeps every locale consistent and avoids the duplicate-template footprint that gets rank-and-rent portfolios fingerprinted.
-*   **1,000–1,500 Word Content Density:** The homepage, service templates, and location templates are structured into content-rich sections to satisfy word-count requirements without creating unreadable walls of text.
-*   **Dedicated Service Template (`[slug].astro`):** 11 sections covering "What is [Service]?", sub-service grids, common problems, benefits, process, and localized FAQs.
-*   **Dedicated Location Template (`[location].astro`):** 12 sections covering local landmarks/knowledge, services available in that city, interactive Google Maps embeds, and internal linking grids.
-*   **Contextual Internal Linking:** Automatically links related services, locations, and sub-services in grids and footers.
-*   **AI Crawler Friendly:** Includes `public/llms.txt` and `public/llms-full.txt` to provide context-rich, structured feeds for AI search crawlers.
+## Generated files
 
-### 3. Technical SEO
-*   **Self-Referencing Canonicals:** Injected dynamically on every route (correct per-locale URL).
-*   **Hreflang Alternates:** In the `<head>` *and* as `xhtml:link` alternates inside `sitemap.xml` — using the real **translated slug** per locale (location/service URLs differ by language), including `x-default`. The language switcher keeps page context.
-*   **Static, crawlable blog pagination:** `/blog/page/N/` pages are statically rendered (search/filter/sort layer on top), so every post is reachable without JavaScript.
-*   **Dynamic Sitemap, Robots.txt & llms.txt:** Injected via Astro endpoints (`/sitemap.xml`, `/robots.txt`, `/llms.txt`) with `lastmod` on posts.
+Written into `dist/` on every build.
 
----
+| File | Source | Purpose |
+|---|---|---|
+| `sitemap.xml` | `scripts/postbuild.mjs` | Indexable pages with hreflang alternates and `lastmod` where known |
+| `robots.txt` | `src/pages/robots.txt.ts` | Content-Signal (`search`, `ai-input`, `ai-train`) from `siteConfig.ai`, bot groups, sitemap URL |
+| `llms.txt` | `src/pages/llms.txt.ts` | Business summary and links to services, towns, company pages, guides |
+| `llms-full.txt` | `scripts/postbuild.mjs` | Every indexable default-locale page as Markdown in one file |
+| `<page>.md` | `scripts/postbuild.mjs` | Markdown twin of each page (`/en/contact/` → `/en/contact.md`), plus `/index.md` |
+| `/.well-known/agent-skills/` | `scripts/postbuild.mjs` | `index.json` and `request-estimate/SKILL.md` |
+| `_headers` | `scripts/postbuild.mjs` | Security headers, a CSP built from the active integrations, cache rules, `Link` headers |
+| `_redirects` | `scripts/postbuild.mjs` | `public/_redirects` plus `/` → `/<defaultLocale>/` |
 
-## 📁 Directory Structure
+`_headers` and `_redirects` are read by Cloudflare Pages and Netlify. See `DEPLOY.md`.
 
-```
-├── src/
-│   ├── site.config.ts             # 👈 SINGLE SOURCE OF TRUTH (niche, stats, brand, locations, services)
-│   ├── i18n/
-│   │   ├── en.ts                  # English UI strings + `blocks` page copy (AI-populated)
-│   │   ├── hr.ts                  # Croatian UI strings + `blocks` page copy
-│   │   └── index.ts               # ui() / t() / blocks() helpers with {placeholder} interpolation
-│   ├── lib/
-│   │   ├── routes.ts              # Route generators, translated slugs, t() helper
-│   │   ├── seo.ts                 # JSON-LD schema generators & seo() meta builder (hreflang, og)
-│   │   └── themes.ts              # 👈 17 niche theme presets + personality/radius scales
-│   ├── styles/
-│   │   └── global.css             # Tailwind v4 + design tokens, brand-derived surfaces/overlays
-│   ├── components/                # Hero(Slider), ServiceCard, Icon, AEO blocks (ShortAnswer,
-│   │                              #   ProsCons, ComparisonTable, StatsBar, Gallery, BeforeAfter),
-│   │                              #   BlogHub, FaqSection, ProcessSection, EstimateForm, FormPopup…
-│   ├── layouts/
-│   │   └── BaseLayout.astro       # Injects brand+personality vars, analytics, lead pipeline, scroll-reveal
-│   └── pages/
-│       ├── index.astro            # Root redirect to default locale
-│       ├── sitemap.xml.ts         # Dynamic sitemap with xhtml:link hreflang alternates + lastmod
-│       └── [lang]/
-│           ├── index.astro        # High-density homepage (~1,050 words)
-│           ├── [slug].astro       # Service page template — all copy from i18n `blocks`
-│           ├── [location].astro   # Location page template with Maps embed + local content blocks
-│           ├── [parent]/[child].astro # Sub-service landing page template
-│           ├── about.astro        # About page with stats & area pills
-│           ├── contact.astro      # Contact page with interactive form
-│           ├── faq.astro          # Standalone FAQ hub
-│           ├── legal/[page].astro # Disclaimer (privacy/terms have their own routes)
-│           └── blog/
-│               ├── index.astro    # Blog hub (page 1) — search/filter/sort
-│               ├── page/[page].astro # Static crawlable pagination (/blog/page/2/ …)
-│               └── [post].astro   # Blog post with sticky TOC, sidebar CTA, related services
-├── public/
-│   ├── llms.txt / llms-full.txt   # AI crawler discovery + detailed context feeds
-├── PROMPT.md                      # 👈 MASTER AI PROMPT (copy-paste into Cursor/Claude)
-├── DESIGN-SYSTEM.md               # 👈 Global visual playbook (read first)
-├── DESIGN-[niche].md              # 21 niche design briefs (preset wiring, hero/nav, imagery, CTAs)
-```
+## Commands
 
----
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on `localhost:4321` |
+| `npm run build` | `astro check`, `astro build`, `postbuild`, `verify` |
+| `npm run preview` | Serve the built `dist/` locally |
+| `npm run verify` | Re-run the verifier against `dist/` |
+| `npm run check` | Type-check only |
+| `npm run check:themes` | Contrast check for all presets |
+| `npm run fonts` | Re-download the self-hosted fonts for the active config |
+| `npm run setup` | Interactive config wizard |
+| `npm run switch <name>` | Activate `configs/<name>.config.ts` (`--list` shows them) |
 
-## 🎨 Brand Customization
+## Example configs
 
-The fastest path is to spread a **niche theme preset** and override only what the brand needs. Astro injects the resolved brand + personality variables onto the root `<html>` `style` attribute at build time (this wins the cascade over the bundled stylesheet, so themes always apply):
+`configs/` holds complete configs. `npm run switch <name>` copies one over
+`src/site.config.ts` after checking that it matches the current config shape, then
+refreshes the fonts.
 
-```typescript
-// src/site.config.ts
-import { themePreset } from "./lib/themes";
+| Name | Site |
+|---|---|
+| `plumbing-austin` | The demo: a plumbing company, English and Croatian. Restores the default |
+| `dualmark` | A local SEO agency, single locale |
+| `isitagentready` | An online consultancy, single locale, one location |
 
-brand: {
-  ...themePreset("home-services"),   // colors + fonts + radius/button/nav personality
-  // Override any preset value if the brand calls for it:
-  // accent: "#0ea5e9",
-  // fontDisplay: "Sora",
-  // personality: { radius: "sharp", button: "solid", nav: "overlay" },
-  logoText:   "Austin Pro Plumbing",
-  logoAccent: "Pro",                 // this word gets the accent color
-  images: { /* hero1..3, about, process, cta, og */ },
-}
-```
+The two non-plumbing examples reuse the plumbing photographs as placeholders.
 
-Or set the raw tokens manually (`primary`, `secondary`, `accent`, `accentDark`, `accentLight`, `heroOverlay`, `fontDisplay`, `fontBody`). **Font safety:** any Google Font you set must carry weights 400–800, or provide an explicit `fontsHref` URL — otherwise the request fails and the site falls back to system fonts. (The premium font-pairing upgrades in each `DESIGN-[niche].md` include their exact `fontsHref`.)
+## Adding a locale
 
-Brand colors flow into CSS custom properties (`--brand-primary`, `--brand-accent`, …) and brand-derived tints/shadows/overlays/gradients used throughout `global.css`.
+1. Add the code to the `Locale` type and an entry to `locales` in `src/site.config.ts`
+   (`code`, `label`, `path`, the `connector` word for location URLs, `htmlLang`).
+2. Copy `src/i18n/en.ts` to `src/i18n/<code>.ts`, translate every value, keep every key
+   and `{placeholder}`, and register the file in `src/i18n/index.ts`.
+3. Add the new locale's value to every translatable field in the config. `astro check`
+   reports missing values in typed fields; any other field falls back to the default
+   locale, so read the built pages as well.
+4. Add `src/content/legal/<code>/` (the default locale's text is used until it exists)
+   and, for a blog in that language, `src/content/blog/<code>/` with the same filenames.
+5. Have a native speaker read the result.
 
----
+## Further reading
 
-## 🌍 i18n & Translation Workflow
-
-The boilerplate features a dual-language translation architecture. All UI strings are stored in flat, easy-to-read files under `src/i18n/`:
-
-*   `src/i18n/en.ts`: English translations
-*   `src/i18n/hr.ts`: Croatian translations (structure must mirror `en.ts` exactly)
-
-### AI-Friendly Translation Helpers
-To make it incredibly easy for AI tools to edit and compile translations without throwing TypeScript strictness errors, the `t()` and `ui()` helper signatures have been optimized to accept standard `string` parameters:
-
-```typescript
-import { t } from "@/lib/routes";
-import { ui } from "@/i18n";
-
-// Safely resolves strings in JSX:
-<h1>{t(siteConfig.business.primaryService, locale)}</h1>
-<p>{ui("form.submit", locale)}</p>
-```
-
----
-
-## 📄 License
-
-This boilerplate is licensed under the MIT License. You are free to clone, modify, and deploy it for as many commercial rank-and-rent or client projects as you wish.
+- `AGENTS.md`: file map, conventions and content rules for anyone changing the code.
+- `DESIGN-SYSTEM.md`: the copy, layout, type, colour, motion and photograph rules.
+- `DESIGN-[niche].md`: one brief per trade (preset, hero, where the real content goes).
+- `PROMPT.md`: the brief to give an AI agent that builds a client site.
+- `DEPLOY.md`: Cloudflare Pages, Netlify, Vercel, and the checklist after the first deploy.
+- `IMPROVEMENTS.md`: what v3 changed and what is still open.
