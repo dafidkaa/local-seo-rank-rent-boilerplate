@@ -120,7 +120,7 @@ const en = {
     toolDescription:    "Request an estimate or a callback from {business} for {service} in {area}. Use when the visitor wants a price, a quote, a visit or a callback.",
     errors: {
       name:    "Enter your name.",
-      phone:   "Enter a phone number we can call, digits only.",
+      phone:   "Enter a phone number we can call back.",
       email:   "Enter an email address like name@example.com, or leave it empty.",
       service: "Choose the service you need.",
       consent: "Tick the box to agree before sending.",
@@ -196,7 +196,7 @@ const en = {
     },
     service: {
       title:       "{service} in {city} | {business}",
-      description: "{short} {business} works in {city} and {area}. Call {phone}.",
+      description: "{short} {business}, {city}: {phone}.",
       h1:          "{service} in {city}",
       covers:      "What {serviceLower} covers",
       price:       "What {serviceLower} costs",

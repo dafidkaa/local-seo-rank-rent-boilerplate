@@ -14,6 +14,7 @@ interface Props {
 const { locale, id = "estimate", service = "", agentTool = false } = Astro.props;
 const business = siteConfig.business;
 const privacyUrl = localizedPath(locale, "privacy-policy");
+const phonePattern = String.raw`[0-9+\(\)\s.\-]{7,}`;
 const needsConsent = siteConfig.integrations.requireCookieConsent;
 const toolAttrs = agentTool
   ? {
@@ -67,7 +68,7 @@ const toolAttrs = agentTool
         type="tel"
         required
         autocomplete="tel"
-        pattern="[0-9+() .\\-]{7,}"
+        pattern={phonePattern}
         aria-describedby={`${id}-phone-error`}
         data-error={ui("form.errors.phone", locale)}
         toolparamdescription={agentTool ? "Phone number the business should call back" : undefined}
@@ -153,6 +154,7 @@ const toolAttrs = agentTool
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+    align-items: start;
   }
   .form-optional {
     font-weight: 400;

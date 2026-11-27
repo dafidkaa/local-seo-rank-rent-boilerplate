@@ -21,12 +21,7 @@ const showPhone = business.ctaMode !== "form_email" && business.ctaMode !== "ema
   </form>
   <h2 id="estimate-dialog-title">{ui("cta.formTitle", locale, { service: t(business.primaryService, locale) })}</h2>
   <p class="estimate-dialog-lead">
-    {ui("cta.formSub", locale)}
-    {showPhone && (
-      <>
-        {" "}{ui("cta.orCall", locale)} <a class="text-link" href={telHref(business.phone)}>{business.phone}</a>.
-      </>
-    )}
+    {ui("cta.formSub", locale)}{showPhone && <Fragment>{" "}{ui("cta.orCall", locale)}{" "}<a class="text-link" href={telHref(business.phone)}>{business.phone}</a>.</Fragment>}
   </p>
   <EstimateForm locale={locale} id="dialog" agentTool />
 </dialog>

@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       site:
-        description: "Site config to deploy (e.g. dualmark, isitagentready, or your own)"
+        description: "Site config to deploy (a name from configs/, e.g. plumbing-austin)"
         required: true
-        default: "dualmark"
+        default: "plumbing-austin"
 
 jobs:
   deploy:
@@ -29,13 +29,15 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
 
       - name: Switch site config
-        run: node scripts/switch-config.mjs ${{ github.event.inputs.site || 'dualmark' }}
+        env:
+          SITE: ${{ github.event.inputs.site || 'plumbing-austin' }}
+        run: node scripts/switch-config.mjs "$SITE"
 
       - name: Build site
         run: npm run build

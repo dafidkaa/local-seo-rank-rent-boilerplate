@@ -180,7 +180,7 @@ const hr = {
     },
     service: {
       title:       "{service} — {city} | {business}",
-      description: "{short} {business} radi u gradu {city} i na području {area}. Nazovite {phone}.",
+      description: "{short} {business}, {city}: {phone}.",
       h1:          "{service} — {city}",
       covers:      "Što usluga obuhvaća",
       price:       "Cijena usluge",

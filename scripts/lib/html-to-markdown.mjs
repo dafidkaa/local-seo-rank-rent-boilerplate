@@ -1,6 +1,6 @@
 import { fromHtml } from "hast-util-from-html";
 
-const SKIP = new Set(["script", "style", "noscript", "svg", "form", "dialog", "iframe", "button", "template", "picture", "img", "video", "audio", "canvas", "input", "select", "textarea"]);
+const SKIP = new Set(["script", "style", "noscript", "svg", "nav", "form", "dialog", "iframe", "button", "template", "picture", "img", "video", "audio", "canvas", "input", "select", "textarea"]);
 const BLOCK = new Set(["p", "div", "section", "article", "header", "footer", "main", "aside", "figure", "figcaption", "address", "li", "ul", "ol", "dl", "dt", "dd", "table", "blockquote", "details", "summary", "h1", "h2", "h3", "h4", "h5", "h6", "nav"]);
 
 const clean = (text) => text.replace(/\s+/g, " ");
@@ -27,11 +27,13 @@ function inline(node, ctx) {
   const inner = () => (node.children ?? []).map((c) => inline(c, ctx)).join("");
   switch (node.tagName) {
     case "a": {
-      const label = clean(inner()).trim();
       const href = node.properties?.href;
+      const groups = leafGroups(node, ctx);
+      const label = clean(groups.length > 1 ? groups[0] : inner()).trim();
+      const rest = groups.length > 1 ? `: ${groups.slice(1).join(" ")}` : "";
       if (!label) return "";
-      if (!href || String(href).startsWith("#")) return label;
-      return `[${label}](${new URL(String(href), ctx.base).toString()})`;
+      if (!href || String(href).startsWith("#")) return `${label}${rest}`;
+      return `[${label}](${new URL(String(href), ctx.base).toString()})${rest}`;
     }
     case "strong":
     case "b": {
@@ -55,6 +57,20 @@ function inline(node, ctx) {
     default:
       return inner();
   }
+}
+
+function leafGroups(node, ctx) {
+  const groups = [];
+  const visit = (n) => {
+    if (n.type !== "element" || SKIP.has(n.tagName) || n.properties?.ariaHidden === "true") return;
+    const elementChildren = (n.children ?? []).filter((c) => c.type === "element" && !SKIP.has(c.tagName));
+    if (elementChildren.length === 0) {
+      const text = clean(textOf(n)).trim();
+      if (text) groups.push(esc(text));
+    } else elementChildren.forEach(visit);
+  };
+  (node.children ?? []).forEach(visit);
+  return groups;
 }
 
 const hasBlockChild = (node) => (node.children ?? []).some((c) => c.type === "element" && BLOCK.has(c.tagName));
@@ -122,6 +138,17 @@ function block(node, ctx, out) {
     if (!rows.length) return;
     const [head, ...body] = rows;
     out.push([`| ${head.join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...body.map((r) => `| ${r.join(" | ")} |`)].join("\n"));
+    return;
+  }
+  if (tag === "a" && hasBlockChild(node)) {
+    const parts = [];
+    (node.children ?? []).forEach((c) => block(c, ctx, parts));
+    const href = node.properties?.href;
+    if (parts.length && href) {
+      const url = new URL(String(href), ctx.base).toString();
+      parts[0] = parts[0].replace(/^(#+ )?(.*)$/s, (_, marks = "", text) => `${marks}[${text}](${url})`);
+    }
+    out.push(...parts);
     return;
   }
   if (tag === "hr") {
