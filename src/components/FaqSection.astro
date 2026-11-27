@@ -47,8 +47,8 @@ const headingId = `${group}-heading`;
 <style>
   .faq-layout {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    grid-template-columns: var(--split-narrow-wide);
+    gap: var(--split-gap);
     align-items: start;
   }
   .faq-head {

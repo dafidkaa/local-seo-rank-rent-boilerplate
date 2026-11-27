@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { siteConfig } from "@/site.config";
 
 export type Post = CollectionEntry<"blog"> & { locale: string; key: string };
 
@@ -11,8 +12,10 @@ const split = (entry: CollectionEntry<"blog">) => {
 
 export async function allPosts(): Promise<Post[]> {
   const entries = await getCollection("blog", ({ data }) => !data.draft);
+  const configured = new Set<string>(siteConfig.locales.map((l) => l.code));
   return entries
     .map((entry) => Object.assign(entry, split(entry)))
+    .filter((post) => configured.has(post.locale))
     .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 }
 

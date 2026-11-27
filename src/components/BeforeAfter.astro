@@ -13,9 +13,8 @@ interface Props {
   beforeLabel?: string;
   afterLabel?: string;
   title?: string;
-  eyebrow?: string;
 }
-const { before, after, beforeLabel = "Before", afterLabel = "After", title, eyebrow } = Astro.props;
+const { before, after, beforeLabel = "Before", afterLabel = "After", title } = Astro.props;
 ---
 <section class="ba-section section" aria-label={title ?? `${beforeLabel} / ${afterLabel}`}>
   <div class="container">

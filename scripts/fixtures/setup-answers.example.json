@@ -1,0 +1,38 @@
+{
+  "siteUrl": "https://example.com",
+  "locales": [{ "code": "en", "label": "English", "connector": "in", "htmlLang": "en-GB" }],
+  "theme": "medical",
+  "business": {
+    "name": "Harbour Dental",
+    "legalName": "Harbour Dental Ltd",
+    "foundedYear": "2016",
+    "primaryService": { "en": "Dentistry" },
+    "tradeNoun": { "en": "Dentists" },
+    "schemaType": "Dentist",
+    "primaryGbpCategory": "Dentist",
+    "city": "Bristol",
+    "region": "England",
+    "regionCode": "",
+    "country": "GB",
+    "serviceArea": "Bristol and the harbourside",
+    "streetAddress": "",
+    "postalCode": "",
+    "phone": "+44 117 496 0123",
+    "email": "hello@harbourdental.example",
+    "priceRange": "",
+    "licenseNumber": "",
+    "emergencyService": false,
+    "description": { "en": "Harbour Dental is a dental practice in Bristol offering check-ups, hygiene visits and restorative treatment." },
+    "cta": { "en": "Book an appointment" }
+  },
+  "hours": { "Monday": "08:30-17:30", "Tuesday": "08:30-17:30", "Wednesday": "08:30-17:30", "Thursday": "08:30-19:00", "Friday": "08:30-16:00", "Saturday": "closed", "Sunday": "closed" },
+  "services": [
+    { "id": "check-ups", "title": { "en": "Check-ups" }, "short": { "en": "A full examination with X-rays when they are needed and a written treatment plan." }, "children": [] },
+    { "id": "hygiene", "title": { "en": "Hygiene visits" }, "short": { "en": "Scale and polish with advice on brushing and cleaning between teeth." }, "children": [] }
+  ],
+  "locations": [
+    { "id": "bristol", "name": "Bristol", "region": "England", "detail": "The practice is a short walk from the harbourside, with step-free access.", "knowledge": "" }
+  ],
+  "hero": { "title": { "en": "Dentists in Bristol" }, "text": { "en": "A dental practice near the harbourside, open since 2016, with early and evening appointments on Thursdays." } },
+  "integrations": { "crmWebhookUrl": "", "formsubmitEmail": "", "ga4MeasurementId": "", "requireCookieConsent": true }
+}

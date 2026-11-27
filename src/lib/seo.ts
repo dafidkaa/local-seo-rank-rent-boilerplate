@@ -1,4 +1,5 @@
-import { allServices, siteConfig } from "@/site.config";
+import { siteConfig } from "@/site.config";
+import { site } from "@/lib/site-data";
 import { localizedPath, t } from "./routes";
 import { absoluteUrl, htmlLang, siteUrl } from "./site";
 import { openingHoursSpecification } from "./hours";
@@ -112,7 +113,7 @@ const postalAddress = () => {
 };
 
 const areaServed = () =>
-  siteConfig.locations.map((location) =>
+  site.locations.map((location) =>
     compact({
       "@type": "City",
       name: location.name,
@@ -140,11 +141,11 @@ export const localBusinessSchema = (locale: string, image?: string): SchemaNode 
     priceRange: b.priceRange,
     foundingDate: b.foundedYear,
     sameAs: [...(b.sameAs ?? []), reviews.profileUrl].filter(Boolean),
-    knowsAbout: allServices.map((service) => t(service.title, locale)),
+    knowsAbout: site.allServices.map((service) => t(service.title, locale)),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: t(b.primaryService, locale),
-      itemListElement: siteConfig.mainServices.map((service) => ({
+      itemListElement: site.mainServices.map((service) => ({
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",

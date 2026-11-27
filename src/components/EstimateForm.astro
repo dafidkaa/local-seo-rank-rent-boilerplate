@@ -1,5 +1,6 @@
 ---
-import { allServices, siteConfig } from "@/site.config";
+import { siteConfig } from "@/site.config";
+import { site } from "@/lib/site-data";
 import { localizedPath, t } from "@/lib/routes";
 import { ui } from "@/i18n";
 
@@ -103,7 +104,7 @@ const toolAttrs = agentTool
       toolparamdescription={agentTool ? "Which service is needed" : undefined}
     >
       <option value="">{ui("form.servicePlaceholder", locale)}</option>
-      {allServices.map((item) => (
+      {site.allServices.map((item) => (
         <option value={item.id} selected={service === item.id}>{t(item.title, locale)}</option>
       ))}
       <option value="other">{ui("form.serviceOther", locale)}</option>

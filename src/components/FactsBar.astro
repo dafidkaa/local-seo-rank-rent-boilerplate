@@ -1,5 +1,5 @@
 ---
-import { siteConfig } from "@/site.config";
+import { site } from "@/lib/site-data";
 import { t } from "@/lib/routes";
 
 interface Props {
@@ -7,7 +7,7 @@ interface Props {
   tone?: "band" | "plain";
 }
 const { locale, tone = "plain" } = Astro.props;
-const facts = siteConfig.facts.map((fact) => ({ value: fact.value, label: t(fact.label, locale) }));
+const facts = site.facts.map((fact) => ({ value: fact.value, label: t(fact.label, locale) }));
 ---
 {facts.length > 0 && (
   <div class:list={["facts-bar", tone === "band" && "on-band"]}>

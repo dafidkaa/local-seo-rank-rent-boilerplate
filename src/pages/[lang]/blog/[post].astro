@@ -1,10 +1,11 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/lib/site-data";
 import Img from "@/components/Img.astro";
 import LinkGrid from "@/components/LinkGrid.astro";
 import PostList from "@/components/PostList.astro";
 import FinalCta from "@/components/FinalCta.astro";
-import { siteConfig, allServices } from "@/site.config";
+import { siteConfig } from "@/site.config";
 import { blogPostPath, dateLocale, localizedPath, servicePath, t } from "@/lib/routes";
 import { articleSchema, breadcrumbSchema, buildCanonical, seo, webPageSchema } from "@/lib/seo";
 import { absoluteImage } from "@/lib/images";
@@ -23,7 +24,7 @@ const path = blogPostPath(locale, post.key);
 const url = buildCanonical(locale, path);
 const fmt = new Intl.DateTimeFormat(dateLocale(locale), { year: "numeric", month: "long", day: "numeric" });
 const minutes = readingMinutes(post.body);
-const related = allServices.filter((s) => post.data.relatedServices.includes(s.id));
+const related = site.allServices.filter((s) => post.data.relatedServices.includes(s.id));
 const more = (await allPosts()).filter((p) => p.locale === locale && p.key !== post.key).slice(0, 3);
 const category = siteConfig.blogCategories.find((c) => c.id === post.data.category);
 

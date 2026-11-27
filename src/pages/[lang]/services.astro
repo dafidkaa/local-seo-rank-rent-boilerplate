@@ -1,9 +1,10 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/lib/site-data";
 import Hero from "@/components/Hero.astro";
 import ServiceCard from "@/components/ServiceCard.astro";
 import FinalCta from "@/components/FinalCta.astro";
-import { siteConfig, allServices } from "@/site.config";
+import { siteConfig } from "@/site.config";
 import { localizedPath, servicePath, servicesHubPath, subservicePath, t } from "@/lib/routes";
 import { breadcrumbSchema, buildCanonical, seo, webPageSchema } from "@/lib/seo";
 import { baseVars } from "@/lib/content";
@@ -14,7 +15,7 @@ export function getStaticPaths() {
 }
 
 const locale = Astro.params.lang as string;
-const vars = { ...baseVars(locale), count: allServices.length };
+const vars = { ...baseVars(locale), count: site.allServices.length };
 const P = (key: string) => ui(`servicesPage.${key}`, locale, vars);
 const path = servicesHubPath(locale);
 const crumbs = [
@@ -32,7 +33,7 @@ meta.schema = [
   <Hero title={P("heading")} text={P("lead")} locale={locale} breadcrumbs={crumbs} />
   <section class="section">
     <div class="container services-grid">
-      {allServices.map((service) => (
+      {site.allServices.map((service) => (
         <ServiceCard
           heading="h2"
           title={t(service.title, locale)}

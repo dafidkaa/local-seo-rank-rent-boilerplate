@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/lib/site-data";
 import Hero from "@/components/Hero.astro";
 import ServiceCard from "@/components/ServiceCard.astro";
 import LinkGrid from "@/components/LinkGrid.astro";
@@ -22,7 +23,7 @@ export function getStaticPaths() {
 
 const locale = Astro.params.lang as string;
 const vars = baseVars(locale);
-const [lead, ...restMain] = siteConfig.mainServices;
+const [lead, ...restMain] = site.mainServices;
 
 const pageSeo = seo({
   locale,
@@ -37,8 +38,8 @@ const posts = (await postsFor(locale)).slice(0, 3);
 const dateFmt = new Intl.DateTimeFormat(dateLocale(locale), { year: "numeric", month: "long", day: "numeric" });
 
 const steps = blocks<Array<{ title: string; body: string }>>("process.steps", locale, vars).map((s) => ({ title: s.title, text: s.body }));
-const faqs = localizedFaq(siteConfig.faq, locale);
-const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
+const faqs = localizedFaq(site.faq, locale);
+const childLinks = (service: (typeof site.mainServices)[number]) =>
   service.children.slice(0, 3).map((child) => ({ label: t(child.title, locale), href: subservicePath(locale, service, child) }));
 ---
 
@@ -81,12 +82,12 @@ const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
           ))}
         </div>
       </div>
-      {siteConfig.secondaryCategories.length > 0 && (
+      {site.secondaryCategories.length > 0 && (
         <div class="home-more">
           <h3>{ui("home.services.more", locale, vars)}</h3>
           <LinkGrid
             columns={3}
-            items={siteConfig.secondaryCategories.map((service) => ({
+            items={site.secondaryCategories.map((service) => ({
               label: t(service.title, locale),
               href: servicePath(locale, service)
             }))}
@@ -111,7 +112,7 @@ const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
         <h2 id="areas-heading">{ui("home.areas.heading", locale, vars)}</h2>
         <p class="section-lead">{ui("home.areas.lead", locale, vars)}</p>
         <ul class="town-list">
-          {siteConfig.locations.map((location) => (
+          {site.locations.map((location) => (
             <li><a href={locationPath(locale, location.id)}>{location.name}</a></li>
           ))}
         </ul>
@@ -119,7 +120,7 @@ const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
       </div>
       {siteConfig.brand.images.area && (
         <div class="media home-areas-media">
-          <Img src={siteConfig.brand.images.area} alt="" sizes="(min-width: 56rem) 40vw, 100vw" />
+          <Img src={siteConfig.brand.images.area} alt="" sizes="(min-width: 56rem) 45vw, 100vw" />
         </div>
       )}
     </div>
@@ -165,8 +166,8 @@ const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
 <style>
   .home-services {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    grid-template-columns: var(--split-wide-narrow);
+    gap: var(--split-gap);
     align-items: start;
   }
   .home-services-rest {
@@ -185,8 +186,8 @@ const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
 
   .home-areas-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    grid-template-columns: var(--split-wide-narrow);
+    gap: var(--split-gap);
     align-items: center;
   }
   .home-areas-copy {
@@ -219,7 +220,7 @@ const childLinks = (service: (typeof siteConfig.mainServices)[number]) =>
     background-size: 100% 0.14em;
   }
   .home-areas-media {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 4 / 3;
   }
 
   .guide-list {

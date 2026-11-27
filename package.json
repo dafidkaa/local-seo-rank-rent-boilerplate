@@ -11,7 +11,8 @@
     "fonts": "node scripts/fonts.mjs --force",
     "setup": "node scripts/setup.mjs",
     "switch": "node scripts/switch-config.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "check:themes": "node scripts/check-themes.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

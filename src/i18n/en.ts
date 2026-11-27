@@ -212,10 +212,10 @@ const en = {
       faqBook:     { q: "How do I book {serviceLower}?", a: "Call {phone} or send the estimate form on this page. Opening hours: {hours}." },
     },
     location: {
-      title:       "{trade} in {location}, {region} | {business}",
+      title:       "{service} in {location}, {region} | {business}",
       description: "{detail} Call {phone} or request an estimate online.",
-      h1:          "{trade} in {location}",
-      local:       "{service} in {location}",
+      h1:          "{service} in {location}",
+      local:       "Working in {location}",
       landmarks:   "We work near",
       services:    "{service} services in {location}",
       process:     "How a job in {location} runs",

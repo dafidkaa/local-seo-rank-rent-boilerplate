@@ -1,5 +1,6 @@
 ---
 import Img from "@/components/Img.astro";
+import { site } from "@/lib/site-data";
 import { siteConfig } from "@/site.config";
 import { t } from "@/lib/routes";
 
@@ -10,7 +11,7 @@ interface Props {
   imageAlt?: string;
 }
 const { locale, title, image = siteConfig.brand.images.work, imageAlt = "" } = Astro.props;
-const items = siteConfig.commitments.map((item) => ({ title: t(item.title, locale), text: t(item.text, locale) }));
+const items = site.commitments.map((item) => ({ title: t(item.title, locale), text: t(item.text, locale) }));
 ---
 {items.length > 0 && (
   <section class="section commitments">
@@ -20,7 +21,7 @@ const items = siteConfig.commitments.map((item) => ({ title: t(item.title, local
         <slot />
         {image && (
           <div class="media commitments-media">
-            <Img src={image} alt={imageAlt} sizes="(min-width: 56rem) 40vw, 100vw" />
+            <Img src={image} alt={imageAlt} sizes="(min-width: 56rem) 42vw, 100vw" />
           </div>
         )}
       </div>
@@ -39,8 +40,8 @@ const items = siteConfig.commitments.map((item) => ({ title: t(item.title, local
 <style>
   .commitments-layout {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: clamp(2rem, 1rem + 5vw, 6rem);
+    grid-template-columns: var(--split-narrow-wide);
+    gap: var(--split-gap);
     align-items: start;
   }
   .commitments-aside {

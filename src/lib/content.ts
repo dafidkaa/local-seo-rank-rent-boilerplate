@@ -1,4 +1,5 @@
 import { siteConfig } from "@/site.config";
+import { site } from "@/lib/site-data";
 import { t } from "./routes";
 import { hoursRows } from "./hours";
 import { htmlLang } from "./site";
@@ -12,7 +13,7 @@ export const hoursText = (locale: string) =>
     .map((row) => `${row.label} ${row.text}`)
     .join(", ");
 
-export const townNames = () => siteConfig.locations.map((location) => location.name);
+export const townNames = () => site.locations.map((location) => location.name);
 
 export function baseVars(locale: string) {
   const b = siteConfig.business;
@@ -30,7 +31,7 @@ export function baseVars(locale: string) {
     email: b.email,
     founded: b.foundedYear,
     description: t(b.description, locale),
-    count: siteConfig.locations.length,
+    count: site.locations.length,
     towns: listFormat(townNames(), locale),
     hours: hoursText(locale)
   };
@@ -39,7 +40,7 @@ export function baseVars(locale: string) {
 export const lower = (text: string, locale: string) => text.toLocaleLowerCase(htmlLang(locale));
 
 export const facts = (locale: string) =>
-  siteConfig.facts.map((fact) => ({ value: fact.value, label: t(fact.label, locale) }));
+  site.facts.map((fact) => ({ value: fact.value, label: t(fact.label, locale) }));
 
 export const paragraphs = (text: string | undefined) =>
   (text ?? "")

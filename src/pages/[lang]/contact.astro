@@ -75,8 +75,8 @@ const mapQuery = b.streetAddress ? address : `${b.city}, ${b.region}`;
 <style>
   .contact-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    grid-template-columns: var(--split-wide-narrow);
+    gap: var(--split-gap);
     align-items: start;
   }
   .contact-details {

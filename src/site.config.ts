@@ -19,7 +19,7 @@
  * its numbers are fictional; replace every value before going live.
  */
 
-import { themePreset } from "./lib/themes";
+import { themePreset } from "@/lib/themes";
 import type {
   BlogCategoryOf,
   CtaMode,
@@ -32,7 +32,7 @@ import type {
   LocationItem as LocationItemBase,
   ReviewsConfig,
   ServiceItemOf
-} from "./lib/config-types";
+} from "@/lib/config-types";
 
 // To add a locale: add its code here, add it to `locales`, create src/i18n/[code].ts.
 export type Locale = "en" | "hr";

@@ -1,4 +1,5 @@
-import { allServices, siteConfig, type ServiceItem } from "@/site.config";
+import { siteConfig, type ServiceItem } from "@/site.config";
+import { site } from "@/lib/site-data";
 
 export const t = (value: Record<string, string>, locale: string) => value[locale] ?? value[siteConfig.defaultLocale];
 
@@ -46,7 +47,7 @@ export const locationSlug = (locale: string, locationId: string) => {
 export const locationPath = (locale: string, locationId: string) =>
   localizedPath(locale, locationSlug(locale, locationId));
 
-export const getServiceById = (id: string) => allServices.find((service) => service.id === id);
+export const getServiceById = (id: string) => site.allServices.find((service) => service.id === id);
 
 export const getParentForChildRoute = (parentId: string, childId: string) => {
   const parent = getServiceById(parentId);

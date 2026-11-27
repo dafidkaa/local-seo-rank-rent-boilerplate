@@ -32,7 +32,8 @@ export type ServiceItemOf<L extends string> = {
   slug?: Partial<Localized<L>>;
   title: Localized<L>;
   short: Localized<L>;
-  image: string;
+  /** A photograph of this work. Falls back to brand.images.work when omitted. */
+  image?: string;
   /**
    * Unique copy for this service's page. Fill these for every service: pages
    * that differ only by the service name are scaled, thin content.

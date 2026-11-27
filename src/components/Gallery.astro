@@ -14,10 +14,9 @@ interface GalleryImage {
 interface Props {
   images: GalleryImage[];
   title?: string;
-  eyebrow?: string;
   lead?: string;
 }
-const { images, title, eyebrow, lead } = Astro.props;
+const { images, title, lead } = Astro.props;
 const galleryId = `gal-${Math.abs([...(title ?? "g")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7))}`;
 ---
 {images.length > 0 && (
@@ -56,7 +55,7 @@ const galleryId = `gal-${Math.abs([...(title ?? "g")].reduce((h, c) => (h * 31 +
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <figure class="gallery-figure">
-        <img class="gallery-lightbox-img" src="" alt="" />
+        <img class="gallery-lightbox-img" alt="" width="1600" height="1067" />
         <figcaption class="gallery-caption"></figcaption>
       </figure>
       <button type="button" class="gallery-nav gallery-nav--next" data-lightbox-next aria-label="Next image">

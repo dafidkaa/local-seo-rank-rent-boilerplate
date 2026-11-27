@@ -1,218 +1,363 @@
+/**
+ * Example config: Is It Agent Ready, an online AI-readiness consultancy (single locale, one location)
+ * Activate with: node scripts/switch-config.mjs isitagentready
+ * See src/site.config.ts (or configs/plumbing-austin.config.ts) for the fully
+ * commented reference. Photographs below are placeholders from the plumbing
+ * demo: replace them with the client's own before launch.
+ */
+
+import { themePreset } from "@/lib/themes";
+import type {
+  BlogCategoryOf,
+  CommitmentOf,
+  CtaMode,
+  FactOf,
+  FaqItemOf,
+  HeroOf,
+  LocaleConfigOf,
+  Localized,
+  LocationItem as LocationItemBase,
+  ReviewsConfig,
+  ServiceItemOf
+} from "@/lib/config-types";
+
 export type Locale = "en";
 
-export type LocaleConfig = {
-  code: Locale;
-  label: string;
-  path: string;
-  connector: string;
-};
-
-export type LocalizedText = Record<Locale, string>;
-
-export type ServiceItem = {
-  id: string;
-  title: LocalizedText;
-  short: LocalizedText;
-  image: string;
-  children: Array<{
-    id: string;
-    title: LocalizedText;
-    short: LocalizedText;
-    faq: Array<{ question: LocalizedText; answer: LocalizedText }>;
-  }>;
-};
-
-export type HeroSlide = {
-  image: string;
-  title: LocalizedText;
-  text: LocalizedText;
-  primaryText: LocalizedText;
-  primaryHref: string;
-  secondaryText?: LocalizedText;
-  secondaryHref?: string;
-};
-
-export type BlogCategory = {
-  id: string;
-  label: LocalizedText;
-};
+export type LocaleConfig = LocaleConfigOf<Locale>;
+export type LocalizedText = Localized<Locale>;
+export type ServiceItem = ServiceItemOf<Locale>;
+export type LocationItem = LocationItemBase;
+export type Hero = HeroOf<Locale>;
+export type Fact = FactOf<Locale>;
+export type BlogCategory = BlogCategoryOf<Locale>;
+export type Commitment = CommitmentOf<Locale>;
+export type FaqItem = FaqItemOf<Locale>;
+export type HeroSlide = Hero;
 
 export const siteConfig = {
   siteUrl: "https://isitagentready.com",
   defaultLocale: "en" as Locale,
   legalLastUpdated: "2026-01-15",
-  locales: [
-    { code: "en" as Locale, label: "English", path: "/en", connector: "for" }
-  ],
+
+  locales: [{ code: "en", label: "English", path: "/en", connector: "for", htmlLang: "en-US" }] satisfies LocaleConfig[],
+
   business: {
     name: "Is It Agent Ready",
     legalName: "Is It Agent Ready LLC",
     foundedYear: "2025",
-    primaryService: {
-      en: "AI Readiness Assessment"
-    },
+    primaryService: { en: "AI Readiness Assessment" },
+    tradeNoun: { en: "AI readiness assessments" },
+    schemaType: "ProfessionalService",
     primaryGbpCategory: "Software company",
     secondaryGbpCategories: [
-      "Technology company",
-      "Consultant",
-      "Business management consultant",
-      "Professional services",
-      "Software training institute"
-    ],
-    city: "Online",
-    region: "Worldwide",
+    "Technology company",
+    "Consultant",
+    "Business management consultant"
+  ],
+    city: "Austin",
+    region: "Texas",
+    regionCode: "TX",
     country: "US",
-    serviceArea: "Online — Worldwide",
-    phone: "+1 555 020 3030",
+    serviceArea: "online, worldwide",
+    streetAddress: "",
+    postalCode: "",
+    geo: { lat: 30.26715, lng: -97.74306 },
+    phone: "+1 (512) 555-0130",
     email: "hello@isitagentready.com",
-    ctaMode: "form_phone" as "form_phone" | "form_email" | "form_phone_email" | "phone_only" | "email_only",
-    address: "Remote-first company",
+    priceRange: "",
+    licenseNumber: "",
+    sameAs: [] as string[],
+    ctaMode: "form_phone" as CtaMode,
     hours: {
-      Monday: "9:00AM-6:00PM",
-      Tuesday: "9:00AM-6:00PM",
-      Wednesday: "9:00AM-6:00PM",
-      Thursday: "9:00AM-6:00PM",
-      Friday: "9:00AM-6:00PM",
-      Saturday: "Closed",
-      Sunday: "Closed"
-    },
-    description: {
-      en: "AI readiness assessment platform that evaluates your business processes, data infrastructure, and team capabilities for successful AI agent deployment."
-    },
-    customerProblem: {
-      en: "not knowing which business processes are ready for AI automation, wasting time and money on the wrong tools"
-    },
-    customerOutcome: {
-      en: "get a clear AI readiness score and step-by-step implementation roadmap tailored to your business"
-    },
-    cta: {
-      en: "Run Free Audit"
-    }
+    "Monday": "09:00-18:00",
+    "Tuesday": "09:00-18:00",
+    "Wednesday": "09:00-18:00",
+    "Thursday": "09:00-18:00",
+    "Friday": "09:00-18:00",
+    "Saturday": "closed",
+    "Sunday": "closed"
   },
+    emergencyService: false,
+    description: { en: "Is It Agent Ready assesses whether a business's processes, data and systems are ready for AI agents, and turns the result into a score and a step-by-step plan." },
+    cta: { en: "Request an audit" }
+  },
+
   brand: {
-    primary: "#6366f1",
-    secondary: "#10b981",
-    accent: "#f59e0b",
-    accentDark: "#d97706",
-    accentLight: "#fef3c7",
-    dark: "#0f172a",
-    light: "#f8fafc",
-    heroOverlay: "rgba(10, 24, 50, 0.68)",
-    fontDisplay: "Sora",
-    fontBody: "Inter",
+    ...themePreset("security"),
+    logoText: "Is It Agent Ready",
+    logoIcon: "shield-check",
     images: {
-      hero1: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1920&q=80",
-      hero2: "https://images.unsplash.com/photo-1675557009875-436f7a5a1536?auto=format&fit=crop&w=1920&q=80",
-      hero3: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1920&q=80",
-      about: "https://images.unsplash.com/photo-1675557009875-436f7a5a1536?auto=format&fit=crop&w=1920&q=80",
-      team:  "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
-      process: "https://images.unsplash.com/photo-1675557009875-436f7a5a1536?auto=format&fit=crop&w=1920&q=80",
-      cta:   "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1920&q=80",
-      og:    "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80",
+      hero: "demo/pipes-with-valves.jpg",
+      about: "demo/pipe-wrenches.jpg",
+      work: "demo/pipes-with-valves.jpg",
+      area: "demo/austin-skyline.jpg",
+      cta: "demo/pipe-wrenches.jpg",
+      og: "demo/pipes-with-valves.jpg"
     },
-    logoText: "IsItAgentReady",
-    logoAccent: "Ready"
+    imageCredit: "Photographs via Wikimedia Commons"
   },
+
+  hero: {
+    image: "demo/pipes-with-valves.jpg",
+    imageAlt: { en: "Two painted pipes with valves against a wall" },
+    title: { en: "AI readiness assessments for businesses" },
+    text: { en: "An audit of your processes, data and systems that ends in a readiness score and a plan for a first AI agent pilot. Delivered online since 2025." }
+  } satisfies Hero,
+
+  facts: [
+    {
+      "value": "2025",
+      "label": {
+        "en": "Founded"
+      }
+    },
+    {
+      "value": "3",
+      "label": {
+        "en": "Stages: audit, score, plan"
+      }
+    },
+    {
+      "value": "Online",
+      "label": {
+        "en": "Delivered remotely"
+      }
+    }
+  ] satisfies Fact[],
+
+  commitments: [
+    {
+      "title": {
+        "en": "A score you can check"
+      },
+      "text": {
+        "en": "Every point in the score links to the evidence behind it, so your team can verify or dispute it."
+      }
+    },
+    {
+      "title": {
+        "en": "One pilot before a programme"
+      },
+      "text": {
+        "en": "The plan starts with a single workflow, with a clear measure of whether it worked."
+      }
+    },
+    {
+      "title": {
+        "en": "No tool reselling"
+      },
+      "text": {
+        "en": "We do not take commission from software vendors, so recommendations are not tied to a product."
+      }
+    }
+  ] satisfies Commitment[],
+
+  faq: [
+    {
+      "question": {
+        "en": "What do you need from us for an audit?"
+      },
+      "answer": {
+        "en": "Access to the people who run the processes, a list of the systems they use and sample data. No production credentials."
+      }
+    },
+    {
+      "question": {
+        "en": "How long does an audit take?"
+      },
+      "answer": {
+        "en": "Two to three weeks for a business with up to ten core processes."
+      }
+    },
+    {
+      "question": {
+        "en": "Do you build the agents as well?"
+      },
+      "answer": {
+        "en": "No. We assess and plan; your team or a partner of your choice builds."
+      }
+    }
+  ] satisfies FaqItem[],
+
+  reviews: { source: "Google", profileUrl: "", rating: null, count: null, items: [] } as ReviewsConfig,
+
   integrations: {
-    gtmId: "GTM-XXXXXXX",
-    ga4MeasurementId: "G-XXXXXXXXXX",
+    gtmId: "",
+    ga4MeasurementId: "",
     clarityProjectId: "",
     googleAdsConversionId: "",
     metaPixelId: "",
     calendlyUrl: "",
-    formsubmitEmail: "",
     crmWebhookUrl: "",
+    formsubmitEmail: "",
     reviewWidgetEmbedHtml: "",
     googleMapEmbedUrl: "",
+    googleSiteVerification: "",
+    bingSiteVerification: "",
     requireCookieConsent: false
   },
-  stats: {
-    yearsInBusiness: "10+",
-    jobsCompleted: "2,500+",
-    satisfactionRate: "99%",
-    citiesServed: "9+",
-    averageRating: "4.9",
-    responseTime: "2",
-  },
-    locations: [
-    { id: "remote", name: "Online", region: "Worldwide", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80", detail: "Our AI readiness assessment is available to businesses worldwide, delivered remotely." }
-  ],
+
+  ai: { search: true, aiInput: true, aiTrain: false },
+
+  locations: [
+    {
+      "id": "online",
+      "name": "Online",
+      "region": "Worldwide",
+      "detail": "Assessments are run remotely for businesses in any country, in English."
+    }
+  ] satisfies LocationItem[],
+
   mainServices: [
     {
-      id: "ai-readiness-audit",
-      title: { en: "AI Readiness Audit" },
-      short: { en: "Comprehensive assessment of your business processes, data quality, and infrastructure for AI agent deployment." },
-      image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80",
-      children: [
-        { id: "process-analysis", title: { en: "Process Analysis" }, short: { en: "Map and score each business workflow for AI automation potential." }, faq: [] },
-        { id: "data-readiness", title: { en: "Data Readiness Check" }, short: { en: "Evaluate your data infrastructure, quality, and accessibility for AI training." }, faq: [] },
-        { id: "infrastructure-review", title: { en: "Infrastructure Review" }, short: { en: "Assess your current tech stack and integration capabilities for AI tools." }, faq: [] }
+      "id": "ai-readiness-audit",
+      "title": {
+        "en": "AI Readiness Audit"
+      },
+      "short": {
+        "en": "An assessment of your processes, data quality and systems against what an AI agent needs to do the work."
+      },
+      "intro": {
+        "en": "Most failed agent projects fail before any model is involved: the process was never written down, the data lives in someone's inbox, or the system has no API. The audit checks those three things for each process you want to automate and reports what is ready, what needs work and what should be left alone."
+      },
+      "priceFrom": {
+        "en": "fixed fee, quoted after a scoping call"
+      },
+      "faq": [
+        {
+          "question": {
+            "en": "Which processes should we audit first?"
+          },
+          "answer": {
+            "en": "The ones with high volume and clear rules: intake, scheduling, status updates, first-line support."
+          }
+        },
+        {
+          "question": {
+            "en": "Is our data shared with model providers?"
+          },
+          "answer": {
+            "en": "No. The audit reads sample data inside your environment and nothing is sent to a third party."
+          }
+        }
+      ],
+      "children": [
+        {
+          "id": "process-analysis",
+          "title": {
+            "en": "Process Analysis"
+          },
+          "short": {
+            "en": "Each workflow mapped and rated for how well it suits automation."
+          },
+          "body": {
+            "en": "An agent can only take over a process that is written down, has clear inputs and outputs, and has a way to tell a good result from a bad one.\n\nWe sit with the people who do the work, map each step, and rate it on those three points. Processes that depend on unwritten judgement are flagged as candidates for documentation first."
+          },
+          "faq": []
+        },
+        {
+          "id": "data-readiness",
+          "title": {
+            "en": "Data Readiness Check"
+          },
+          "short": {
+            "en": "Whether the data an agent would need exists, is accurate and can be reached."
+          },
+          "faq": []
+        },
+        {
+          "id": "infrastructure-review",
+          "title": {
+            "en": "Infrastructure Review"
+          },
+          "short": {
+            "en": "Your current systems and their APIs, checked for what an agent can connect to."
+          },
+          "faq": []
+        }
       ]
     },
     {
-      id: "agent-readiness-score",
-      title: { en: "Agent Readiness Score" },
-      short: { en: "Get a quantified readiness score with prioritized recommendations for your AI journey." },
-      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80",
-      children: [
-        { id: "scoring-methodology", title: { en: "Scoring Methodology" }, short: { en: "Our proprietary framework evaluates 47 dimensions across people, process, and technology." }, faq: [] },
-        { id: "benchmark-report", title: { en: "Benchmark Report" }, short: { en: "See how your readiness compares to industry peers and top performers." }, faq: [] },
-        { id: "gap-analysis", title: { en: "Gap Analysis" }, short: { en: "Identify the highest-impact improvements to increase your score fastest." }, faq: [] }
+      "id": "agent-readiness-score",
+      "title": {
+        "en": "Agent Readiness Score"
+      },
+      "short": {
+        "en": "A single score per process with the reasons behind it and the fixes that would raise it."
+      },
+      "children": [
+        {
+          "id": "scoring-methodology",
+          "title": {
+            "en": "Scoring Methodology"
+          },
+          "short": {
+            "en": "How the score is built: people, process and technology, each rated against written criteria."
+          },
+          "faq": []
+        },
+        {
+          "id": "gap-analysis",
+          "title": {
+            "en": "Gap Analysis"
+          },
+          "short": {
+            "en": "The shortest list of changes that moves a process from not ready to ready."
+          },
+          "faq": []
+        }
       ]
     },
     {
-      id: "implementation-roadmap",
-      title: { en: "Implementation Roadmap" },
-      short: { en: "Step-by-step plan from assessment to deployed AI agents, tailored to your timeline and budget." },
-      image: "https://images.unsplash.com/photo-1675557009875-436f7a5a1536?auto=format&fit=crop&w=900&q=80",
-      children: [
-        { id: "pilot-planning", title: { en: "Pilot Planning" }, short: { en: "Design a focused pilot project to prove AI value in one high-impact workflow." }, faq: [] },
-        { id: "team-enablement", title: { en: "Team Enablement" }, short: { en: "Training and change management to get your team confident with AI-powered tools." }, faq: [] },
-        { id: "scale-strategy", title: { en: "Scale Strategy" }, short: { en: "Expand from pilot to production with monitoring, optimization, and governance." }, faq: [] }
+      "id": "implementation-roadmap",
+      "title": {
+        "en": "Implementation Roadmap"
+      },
+      "short": {
+        "en": "A step-by-step plan from the audit to a first agent in production."
+      },
+      "children": [
+        {
+          "id": "pilot-planning",
+          "title": {
+            "en": "Pilot Planning"
+          },
+          "short": {
+            "en": "One workflow, one measure of success, one deadline."
+          },
+          "faq": []
+        },
+        {
+          "id": "team-enablement",
+          "title": {
+            "en": "Team Enablement"
+          },
+          "short": {
+            "en": "Training for the people who will work beside the agent."
+          },
+          "faq": []
+        },
+        {
+          "id": "scale-strategy",
+          "title": {
+            "en": "Scale Strategy"
+          },
+          "short": {
+            "en": "What to automate next, and the monitoring that must exist first."
+          },
+          "faq": []
+        }
       ]
     }
   ] satisfies ServiceItem[],
-  secondaryCategories: Array.from({ length: 5 }).map((_, index) => ({
-    id: `service-category-${index + 1}`,
-    title: { en: `Service Category ${index + 1}` },
-    short: { en: "A secondary category page for supporting services and long-tail demand." },
-    image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=80",
-    children: Array.from({ length: 6 }).map((__, childIndex) => ({
-      id: `sub-service-${childIndex + 1}`,
-      title: { en: `Subservice ${childIndex + 1}` },
-      short: { en: "A unique support page for a specific variation of this service category." },
-      faq: []
-    }))
-  })) satisfies ServiceItem[],
-  heroSlides: [
-    {
-      image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1920&q=80",
-      title: { en: "Is Your Business Ready For AI Agents?" },
-      text: { en: "Get a comprehensive readiness assessment with a clear score and implementation roadmap. Know exactly where to start." },
-      primaryText: { en: "Run Free Audit" },
-      primaryHref: "contact",
-      secondaryText: { en: "See How It Works" },
-      secondaryHref: "ai-readiness-audit"
-    },
-    {
-      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1920&q=80",
-      title: { en: "Score Your AI Readiness In Minutes" },
-      text: { en: "Our assessment evaluates your processes, data, infrastructure, and team to generate a quantified readiness score." },
-      primaryText: { en: "Get Your Score" },
-      primaryHref: "contact"
-    },
-    {
-      image: "https://images.unsplash.com/photo-1675557009875-436f7a5a1536?auto=format&fit=crop&w=1920&q=80",
-      title: { en: "From Score To Deployment" },
-      text: { en: "A clear, prioritized roadmap that takes you from assessment to deployed AI agents — no guesswork required." },
-      primaryText: { en: "View Implementation Roadmap" },
-      primaryHref: "implementation-roadmap"
-    }
-  ] satisfies HeroSlide[],
+
+  secondaryCategories: [] as ServiceItem[],
+
   blogCategories: [
-    { id: "guides", label: { en: "AI Guides" } },
-    { id: "industry-reports", label: { en: "Industry Reports" } },
-    { id: "product-updates", label: { en: "Product Updates" } }
+    { id: "guides", label: { en: "Guides" } },
+    { id: "tips", label: { en: "Tips" } },
+    { id: "diy", label: { en: "Do it yourself" } },
+    { id: "company-news", label: { en: "Company news" } }
   ] satisfies BlogCategory[]
 };
 

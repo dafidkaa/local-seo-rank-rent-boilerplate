@@ -66,8 +66,8 @@ const hours = hoursRows(locale, ui("hours.closed", locale));
 <style>
   .final-cta-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    grid-template-columns: var(--split-wide-narrow);
+    gap: var(--split-gap);
     align-items: start;
   }
   .final-cta-copy {
@@ -136,8 +136,8 @@ const hours = hoursRows(locale, ui("hours.closed", locale));
     background: var(--brand-light);
     border-radius: var(--radius-2xl);
     --ink: var(--brand-dark);
-    --ink-muted: color-mix(in srgb, var(--brand-dark) 72%, var(--brand-light));
-    --ink-subtle: color-mix(in srgb, var(--brand-dark) 58%, var(--brand-light));
+    --ink-muted: color-mix(in srgb, var(--brand-dark) 80%, var(--brand-light));
+    --ink-subtle: color-mix(in srgb, var(--brand-dark) 68%, var(--brand-light));
     --line: color-mix(in srgb, var(--brand-dark) 14%, var(--brand-light));
     --line-strong: color-mix(in srgb, var(--brand-dark) 28%, var(--brand-light));
     --surface: color-mix(in srgb, var(--brand-light) 35%, white);

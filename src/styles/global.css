@@ -22,8 +22,8 @@
   --surface: color-mix(in srgb, var(--brand-light) 35%, white);
   --surface-sunk: color-mix(in srgb, var(--brand-primary) 5%, var(--brand-light));
   --ink: var(--brand-dark);
-  --ink-muted: color-mix(in srgb, var(--brand-dark) 72%, var(--brand-light));
-  --ink-subtle: color-mix(in srgb, var(--brand-dark) 58%, var(--brand-light));
+  --ink-muted: color-mix(in srgb, var(--brand-dark) 80%, var(--brand-light));
+  --ink-subtle: color-mix(in srgb, var(--brand-dark) 68%, var(--brand-light));
   --line: color-mix(in srgb, var(--brand-dark) 14%, var(--brand-light));
   --line-strong: color-mix(in srgb, var(--brand-dark) 28%, var(--brand-light));
   --band: var(--brand-primary);
@@ -82,6 +82,9 @@
   --container-pad: clamp(1.25rem, 0.5rem + 3.4vw, 3.5rem);
   --section-pad: clamp(4.5rem, 3rem + 6.5vw, 8rem);
   --header-h: 4.5rem;
+  --split-narrow-wide: minmax(0, 5fr) minmax(0, 7fr);
+  --split-wide-narrow: minmax(0, 7fr) minmax(0, 5fr);
+  --split-gap: clamp(2rem, 1rem + 5vw, 6rem);
 
   --color-text: var(--ink);
   --color-heading: var(--ink);

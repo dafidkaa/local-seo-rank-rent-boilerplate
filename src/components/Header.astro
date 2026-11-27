@@ -1,5 +1,6 @@
 ---
 import Icon from "@/components/Icon.astro";
+import { site } from "@/lib/site-data";
 import { siteConfig } from "@/site.config";
 import { localizedPath, servicePath, servicesHubPath, serviceAreaPath, telHref, t } from "@/lib/routes";
 import { hoursRows } from "@/lib/hours";
@@ -19,7 +20,7 @@ const contactHref = localizedPath(locale, "contact");
 const here = localizedPath(locale, currentPath);
 
 const navLinks = [
-  { label: ui("nav.services", locale), href: servicesHubPath(locale), children: siteConfig.mainServices },
+  { label: ui("nav.services", locale), href: servicesHubPath(locale), children: site.mainServices },
   { label: ui("nav.locations", locale), href: serviceAreaPath(locale) },
   { label: ui("nav.about", locale), href: localizedPath(locale, "about") },
   { label: ui("nav.blog", locale), href: localizedPath(locale, "blog") },
@@ -296,7 +297,7 @@ const utilFacts = [
     place-items: center;
     min-width: 2.75rem;
     min-height: 2.75rem;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 650;
     color: var(--ink-muted);
     border-radius: var(--radius-md);
@@ -320,24 +321,23 @@ const utilFacts = [
   .site-header--overlay {
     position: fixed;
     inset: 0 0 auto 0;
-    background: transparent;
+  }
+  :global(html:has([data-hero="photo"])) .site-header--overlay:not([data-scrolled]),
+  :global(html:has([data-hero="band"])) .site-header--overlay:not([data-scrolled]) {
     border-color: transparent;
     --ink: #ffffff;
     --ink-muted: rgb(255 255 255 / 0.8);
   }
-  .site-header--overlay .logo-mark {
+  :global(html:has([data-hero="photo"])) .site-header--overlay:not([data-scrolled]) {
+    background: transparent;
+  }
+  :global(html:has([data-hero="band"])) .site-header--overlay:not([data-scrolled]) {
+    background: var(--brand-primary);
+  }
+  :global(html:has([data-hero="photo"])) .site-header--overlay:not([data-scrolled]) .logo-mark,
+  :global(html:has([data-hero="band"])) .site-header--overlay:not([data-scrolled]) .logo-mark {
     background: rgb(255 255 255 / 0.14);
     color: #ffffff;
-  }
-  .site-header--overlay[data-scrolled] {
-    background: var(--paper);
-    border-color: var(--line);
-    --ink: var(--brand-dark);
-    --ink-muted: color-mix(in srgb, var(--brand-dark) 72%, var(--brand-light));
-  }
-  .site-header--overlay[data-scrolled] .logo-mark {
-    background: var(--brand-primary);
-    color: var(--accent-on-band);
   }
 
   .mobile-menu {

@@ -1,10 +1,11 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/lib/site-data";
 import Hero from "@/components/Hero.astro";
 import LinkGrid from "@/components/LinkGrid.astro";
 import FaqSection from "@/components/FaqSection.astro";
 import FinalCta from "@/components/FinalCta.astro";
-import { siteConfig, allServices, type ServiceItem } from "@/site.config";
+import { siteConfig, type ServiceItem } from "@/site.config";
 import { localePathsFor, localizedPath, servicePath, serviceSlug, servicesHubPath, subservicePath, t } from "@/lib/routes";
 import { breadcrumbSchema, buildCanonical, seo, serviceSchema, webPageSchema } from "@/lib/seo";
 import { baseVars, childIsIndexable, localizedFaq, lower, paragraphs } from "@/lib/content";
@@ -12,7 +13,7 @@ import { ui } from "@/i18n";
 
 export function getStaticPaths() {
   return siteConfig.locales.flatMap((locale) =>
-    allServices.flatMap((parent) =>
+    site.allServices.flatMap((parent) =>
       parent.children.map((child) => ({
         params: { lang: locale.code, parent: serviceSlug(locale.code, parent), child: serviceSlug(locale.code, child) },
         props: { locale: locale.code as string, parent: parent as ServiceItem, child: child as ServiceItem["children"][number] }

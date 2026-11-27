@@ -1,4 +1,5 @@
 import { siteConfig } from "@/site.config";
+import { site } from "@/lib/site-data";
 import { blogPostPath, localizedPath, locationPath, servicePath, servicesHubPath, serviceAreaPath, t } from "@/lib/routes";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { hoursText, townNames } from "@/lib/content";
@@ -29,14 +30,14 @@ export async function GET() {
     "",
     "## Services",
     "",
-    ...[...siteConfig.mainServices, ...siteConfig.secondaryCategories].map(
+    ...[...site.mainServices, ...site.secondaryCategories].map(
       (service) => `- [${t(service.title, locale)}](${abs(servicePath(locale, service))}): ${t(service.short, locale)}`
     ),
     `- [All services](${abs(servicesHubPath(locale))})`,
     "",
     "## Service area",
     "",
-    ...siteConfig.locations.map((location) => `- [${location.name}](${abs(locationPath(locale, location.id))}): ${location.detail}`),
+    ...site.locations.map((location) => `- [${location.name}](${abs(locationPath(locale, location.id))}): ${location.detail}`),
     `- [Full service area](${abs(serviceAreaPath(locale))})`,
     "",
     "## Company",

@@ -73,7 +73,7 @@ export const themes = {
   /** Clinics, dentists, physio — deep teal on a cool paper white, calm and clinical-but-warm */
   medical: {
     primary: "#0e5e5a", secondary: "#0a4744",
-    accent: "#0f8a80", accentDark: "#0a6a62", accentLight: "#d9f1ed",
+    accent: "#0c7d74", accentDark: "#0a6a62", accentLight: "#d9f1ed",
     dark: "#06302e", light: "#f3f8f7",
     fontDisplay: "Figtree", fontBody: "Figtree",
     displayWeight: 650, displayTracking: "-0.025em",
@@ -127,7 +127,7 @@ export const themes = {
   /** Maid services, commercial cleaning, windows — clear blue + aqua, crisp */
   cleaning: {
     primary: "#0c5c8c", secondary: "#084669",
-    accent: "#0e9bb5", accentDark: "#097a90", accentLight: "#d8f1f6",
+    accent: "#0a7f96", accentDark: "#086a7d", accentLight: "#d8f1f6",
     dark: "#06324c", light: "#f2f8fa",
     fontDisplay: "Plus Jakarta Sans", fontBody: "DM Sans",
     displayWeight: 700, displayTracking: "-0.03em",
@@ -144,8 +144,8 @@ export const themes = {
   },
   /** Vets, grooming, boarding — friendly teal + coral, approachable */
   "pet-care": {
-    primary: "#12756c", secondary: "#0c5a53",
-    accent: "#ef6a2c", accentDark: "#c9521b", accentLight: "#fde5d8",
+    primary: "#0f6a62", secondary: "#0c5a53",
+    accent: "#f58a4b", accentDark: "#c9521b", accentLight: "#fde5d8",
     dark: "#083b37", light: "#f4f9f7",
     fontDisplay: "Nunito", fontBody: "Nunito Sans",
     displayWeight: 800, displayTracking: "-0.02em",
@@ -199,7 +199,7 @@ export const themes = {
   /** Funeral homes, memorials — muted slate + soft gold, dignified serif */
   funeral: {
     primary: "#333e4c", secondary: "#232b36",
-    accent: "#9a7527", accentDark: "#7a5b1a", accentLight: "#f3ead5",
+    accent: "#8a691f", accentDark: "#7a5b1a", accentLight: "#f3ead5",
     dark: "#12171e", light: "#f6f5f2",
     fontDisplay: "EB Garamond", fontBody: "Source Sans 3",
     displayWeight: 500, displayTracking: "-0.01em",
@@ -233,9 +233,6 @@ export const contrastRatio = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-/**
- * Text colour that reads on a given fill: the brand's own dark when it
- * clears 4.5:1, otherwise white. Used for button labels on the accent.
- */
+/** Button label colour: the brand dark or white, whichever reads better on the fill. */
 export const readableOn = (fill: string, dark: string) =>
-  contrastRatio(fill, dark) >= 4.5 ? dark : "#ffffff";
+  contrastRatio(fill, dark) >= contrastRatio(fill, "#ffffff") ? dark : "#ffffff";

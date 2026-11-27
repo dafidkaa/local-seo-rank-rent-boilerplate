@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/lib/site-data";
 import Hero from "@/components/Hero.astro";
 import FaqSection from "@/components/FaqSection.astro";
 import FinalCta from "@/components/FinalCta.astro";
@@ -34,7 +35,7 @@ const q = (key: string) => blocks<{ q: string; a: string }>(`pages.serviceArea.$
   <section class="section">
     <div class="container">
       <ul class="area-list">
-        {siteConfig.locations.map((location) => (
+        {site.locations.map((location) => (
           <li>
             <a href={locationPath(locale, location.id)}>
               <h2>{location.name}</h2>

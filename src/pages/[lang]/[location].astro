@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/lib/site-data";
 import Hero from "@/components/Hero.astro";
 import LinkGrid from "@/components/LinkGrid.astro";
 import ProcessSection from "@/components/ProcessSection.astro";
@@ -14,7 +15,7 @@ import { blocks, ui } from "@/i18n";
 
 export function getStaticPaths() {
   return siteConfig.locales.flatMap((locale) =>
-    siteConfig.locations.map((location) => ({
+    site.locations.map((location) => ({
       params: { lang: locale.code, location: locationSlug(locale.code, location.id) },
       props: { locale: locale.code as string, location: location as LocationItem }
     }))
@@ -23,14 +24,14 @@ export function getStaticPaths() {
 
 const { locale, location } = Astro.props;
 const base = baseVars(locale);
-const others = siteConfig.locations.filter((l) => l.id !== location.id);
+const others = site.locations.filter((l) => l.id !== location.id);
 const vars = {
   ...base,
   location: location.name,
   region: location.region,
   detail: location.detail,
   towns: listFormat(others.map((l) => l.name), locale),
-  services: listFormat(siteConfig.mainServices.map((s) => t(s.title, locale)), locale)
+  services: listFormat(site.mainServices.map((s) => t(s.title, locale)), locale)
 };
 const P = (key: string) => ui(`pages.location.${key}`, locale, vars);
 const path = locationPath(locale, location.id);
@@ -98,7 +99,7 @@ const mapQuery = location.mapEmbedQuery ?? `${location.name}, ${location.region}
       <h2>{P("services")}</h2>
       <LinkGrid
         columns={2}
-        items={[...siteConfig.mainServices, ...siteConfig.secondaryCategories].map((service) => ({
+        items={[...site.mainServices, ...site.secondaryCategories].map((service) => ({
           label: t(service.title, locale),
           note: t(service.short, locale),
           href: servicePath(locale, service)
@@ -124,8 +125,8 @@ const mapQuery = location.mapEmbedQuery ?? `${location.name}, ${location.region}
 <style>
   .location-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    grid-template-columns: var(--split-wide-narrow);
+    gap: var(--split-gap);
     align-items: start;
   }
   .location-copy {

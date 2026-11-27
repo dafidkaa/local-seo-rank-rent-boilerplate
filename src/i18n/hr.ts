@@ -196,10 +196,10 @@ const hr = {
       faqBook:     { q: "Kako dogovoriti termin?", a: "Nazovite {phone} ili pošaljite obrazac za procjenu na ovoj stranici. Radno vrijeme: {hours}." },
     },
     location: {
-      title:       "{trade} {location}, {region} | {business}",
+      title:       "{service} — {location}, {region} | {business}",
       description: "{detail} Nazovite {phone} ili zatražite procjenu putem obrasca.",
-      h1:          "{trade} — {location}",
-      local:       "{service} — {location}",
+      h1:          "{service} — {location}",
+      local:       "Rad u mjestu {location}",
       landmarks:   "Radimo u blizini",
       services:    "Usluge dostupne u mjestu {location}",
       process:     "Kako izgleda posao",

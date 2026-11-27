@@ -150,8 +150,8 @@ const composition = variant === "home" ? siteConfig.brand.personality.hero : "ba
   }
 
   .hero-facts {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, max-content));
     gap: 1.25rem 2.5rem;
     margin-top: 1.5rem;
     padding-top: 1.5rem;
@@ -309,7 +309,6 @@ const composition = variant === "home" ? siteConfig.brand.personality.hero : "ba
       width: 100%;
     }
     .hero-facts {
-      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }

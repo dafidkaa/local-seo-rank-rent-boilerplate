@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/lib/site-data";
 import Hero from "@/components/Hero.astro";
 import LinkGrid from "@/components/LinkGrid.astro";
 import ProcessSection from "@/components/ProcessSection.astro";
@@ -7,7 +8,7 @@ import FaqSection from "@/components/FaqSection.astro";
 import FinalCta from "@/components/FinalCta.astro";
 import Gallery from "@/components/Gallery.astro";
 import BeforeAfter from "@/components/BeforeAfter.astro";
-import { siteConfig, allServices, type ServiceItem } from "@/site.config";
+import { siteConfig, type ServiceItem } from "@/site.config";
 import { localePathsFor, localizedPath, locationPath, servicePath, serviceSlug, servicesHubPath, subservicePath, t } from "@/lib/routes";
 import { breadcrumbSchema, buildCanonical, seo, serviceSchema, webPageSchema } from "@/lib/seo";
 import { absoluteImage } from "@/lib/images";
@@ -16,7 +17,7 @@ import { blocks, ui } from "@/i18n";
 
 export function getStaticPaths() {
   return siteConfig.locales.flatMap((locale) =>
-    allServices.map((service) => ({
+    site.allServices.map((service) => ({
       params: { lang: locale.code, slug: serviceSlug(locale.code, service) },
       props: { locale: locale.code as string, service: service as ServiceItem }
     }))
@@ -62,7 +63,7 @@ meta.schema = [
 ];
 
 const steps = blocks<Array<{ title: string; body: string }>>("process.steps", locale, vars).map((s) => ({ title: s.title, text: s.body }));
-const others = allServices.filter((s) => s.id !== service.id);
+const others = site.allServices.filter((s) => s.id !== service.id);
 ---
 
 <BaseLayout seo={meta}>
@@ -106,7 +107,7 @@ const others = allServices.filter((s) => s.id !== service.id);
     <div class="container service-links">
       <div>
         <h2>{P("areas")}</h2>
-        <LinkGrid columns={3} items={siteConfig.locations.map((l) => ({ label: l.name, href: locationPath(locale, l.id) }))} />
+        <LinkGrid columns={3} items={site.locations.map((l) => ({ label: l.name, href: locationPath(locale, l.id) }))} />
       </div>
       <div>
         <h2>{P("other")}</h2>
@@ -121,8 +122,8 @@ const others = allServices.filter((s) => s.id !== service.id);
 <style>
   .service-body {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    grid-template-columns: var(--split-narrow-wide);
+    gap: var(--split-gap);
     align-items: start;
   }
   .service-intro {

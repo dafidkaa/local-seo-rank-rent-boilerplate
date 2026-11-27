@@ -1,5 +1,6 @@
 ---
 import Icon from "@/components/Icon.astro";
+import { site } from "@/lib/site-data";
 import { siteConfig } from "@/site.config";
 import { localizedPath, locationPath, servicePath, servicesHubPath, serviceAreaPath, telHref, t } from "@/lib/routes";
 import { hoursRows } from "@/lib/hours";
@@ -48,10 +49,10 @@ const legal = [
     <nav aria-labelledby="footer-services">
       <h2 id="footer-services">{ui("footer.servicesHeading", locale)}</h2>
       <ul>
-        {siteConfig.mainServices.map((service) => (
+        {site.mainServices.map((service) => (
           <li><a href={servicePath(locale, service)}>{t(service.title, locale)}</a></li>
         ))}
-        {siteConfig.secondaryCategories.map((service) => (
+        {site.secondaryCategories.map((service) => (
           <li><a href={servicePath(locale, service)}>{t(service.title, locale)}</a></li>
         ))}
         <li><a href={servicesHubPath(locale)} class="footer-more">{ui("nav.allServices", locale)}</a></li>
@@ -61,7 +62,7 @@ const legal = [
     <nav aria-labelledby="footer-areas">
       <h2 id="footer-areas">{ui("footer.areasHeading", locale)}</h2>
       <ul>
-        {siteConfig.locations.map((location) => (
+        {site.locations.map((location) => (
           <li><a href={locationPath(locale, location.id)}>{location.name}</a></li>
         ))}
         <li><a href={serviceAreaPath(locale)} class="footer-more">{ui("nav.allLocations", locale)}</a></li>
@@ -99,7 +100,7 @@ const legal = [
 <style>
   .site-footer {
     padding-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
-    background: var(--brand-secondary);
+    background: var(--brand-dark);
     font-size: var(--text-sm);
   }
   .footer-grid {
